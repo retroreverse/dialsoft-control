@@ -17,8 +17,9 @@ import installz
 
 HERE = Path(__file__).resolve().parent
 SRC, OBJ, OUT, REF, PREFIX = (HERE / n for n in ('src', 'obj', 'out', 'ref', '.wine'))
-INC, LIB = HERE / 'vendor/inc', HERE / 'vendor/lib'     # Worldgroup 3 NT headers (1997); import libraries made by IMPLIB
-DEDOS = Path.home().joinpath('agent/dedos')
+INC = HERE / 'vendor/inc'
+LIB = Path(os.environ.get('WG3_LIB', os.environ.get('WG3_SDK', str(HERE / 'vendor/lib'))))     # Worldgroup 3 NT headers (1997); import libraries made by IMPLIB
+DEDOS = Path(os.environ.get('RETRO_WORKSPACE', '.'))
 BC = DEDOS / 'research/nt-gsbl/toolchain/BC50'
 BCINC = DEDOS / 'research/nt-gsbl/toolchain/BC5/INCLUDE'          # the C and Win32 headers
 FAKETIME = DEDOS / 'research/elwynor-rebuilds/ezedmpst/classic/EZEDMPST/libfaketime.so.1'
