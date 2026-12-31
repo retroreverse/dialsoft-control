@@ -80,8 +80,11 @@ struct config_rec {
   char anti_key[9];
   char line_cmd[16];
   char line_key[16];
-  char global_max_ip;
-  char spare[1324];
+  int global_max_ip;
+  char exclude_ip[10][16];
+  char callerid_cmd[16];
+  char callerid_key[16];
+  char spare[1136];
 };
 
 struct class_rec {
@@ -388,7 +391,7 @@ struct ctl_vda {
 
 #define ansion(unum) (uacoff(unum)->ansifl & ANSON)
 
-#define PRODUCT 10     // CONTROL, for the activation check
+#define PRODUCT 16     // CONTROL, for the activation check
 #define ACTGOOD 0x0100 // result of dialact for a good code
 #define DEMOREG  10     // config.demo_days of a registered copy
 #define DEMOOVER 15     // config.demo_days once the demo has expired
@@ -529,10 +532,15 @@ int dialact(char *code, char *serial, int product);
 int check_gen(int product);
 char *create_filename(char *userid);
 void init_radiuscrap(void);
+void add_callerid(char *userid, char *callerid);
+void remove_callerid(char *userid);
+void list_callerids(void);
+char *long_date(char *date);
 void setday(char *hours, char *text);
 SHORT tvarfinish(SHORT quit);
 void EXPORT DebugLog(char *format, ...);
 GBOOL at_maxfromip(char *ip, int limit);
+int excluded_ip(char *address);
 
 extern char miscfmt[], miscfsp[], cfmt[], cfsp[], globalfmt[], globalfsp[], newfmt[], newfsp[], linefmt[], linefsp[], classfmt[], classfsp[], rodentfmt[], rodentfsp[], tcpipfmt[], tcpipfsp[], keyfmt[], keyfsp[], grantfmt[], grantfsp[], lockfmt[], lockfsp[], killfmt[], killfsp[], logfmt[], logfsp[], pseudofmt[], pseudofsp[], radiusfmt[], radiusfsp[];
 extern char *npuns[], *ppuns[], *priorities[], *grouptypes[],

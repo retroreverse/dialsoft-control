@@ -681,7 +681,7 @@ void globaloptions(void)
           config.idle_key, 0, config.baud_cmd, 0, config.baud_key, 0, config.baud2_cmd, 0,
           config.baud2_key, 0, config.time_cmd, 0, config.time_key, 0, config.month_cmd, 0,
           config.month_key, 0, config.mail_cmd, 0, config.mail_key, 0, config.line_cmd, 0,
-          config.line_key, 0);
+          config.line_key, 0, config.callerid_cmd, 0, config.callerid_key, 0);
   fsdapr(vda->answers, 4096, vdatmp);
   fsdbkg(fsdrft());
   fsdego(globalvfy, globalfinish);
@@ -714,6 +714,8 @@ void globalfinish(SHORT save)
     fsdfxt(13, config.mail_key, 16);
     fsdfxt(14, config.line_cmd, 16);
     fsdfxt(15, config.line_key, 16);
+    fsdfxt(16, config.callerid_cmd, 16);
+    fsdfxt(17, config.callerid_key, 16);
     dfaSetBlk(genbb);
     if (dfaAcqEQ(vdatmp, &config, 0)) dfaUpdateV(&config, sizeof(config));
     prfmsg(SETSAVD);
@@ -743,9 +745,7 @@ void newoptions(void)
 int newvfy(int fldno, char *answer)
 {
   char *p;
-  struct usracc *account;
 
-  account = (struct usracc *)vdatmp;
   strupr(answer);
   switch (fldno) {
   case 21:
@@ -767,13 +767,7 @@ int newvfy(int fldno, char *answer)
       strcpy(fsdemg, "Forum not found!");
       return (VFYREJ);
     }
-    dfaSetBlk(accbb);
-    if (dfaAcqGE(vdatmp, answer, 0)) {
-      stzcpy(answer, account->userid, UIDSIZ);
-      break;
-    }
-    strcpy(fsdemg, "UserID not found!");
-    return (VFYREJ);
+    break;
   }
   return (vfyadn(fldno, answer));
 }
@@ -1361,7 +1355,10 @@ void tcpipfinish(SHORT save)
 void miscoptions(void)
 {
   fsdroom(CNFF0, miscfsp, 1);
-  sprintf(vdatmp, miscfmt, config.global_max_ip, 0);
+  sprintf(vdatmp, miscfmt, config.global_max_ip, 0, config.exclude_ip[0], 0, config.exclude_ip[1],
+          0, config.exclude_ip[2], 0, config.exclude_ip[3], 0, config.exclude_ip[4], 0,
+          config.exclude_ip[5], 0, config.exclude_ip[6], 0, config.exclude_ip[7], 0,
+          config.exclude_ip[8], 0, config.exclude_ip[9], 0);
   fsdapr(vda->answers, 4096, vdatmp);
   fsdbkg(fsdrft());
   fsdego(miscvfy, miscfinish);
@@ -1369,6 +1366,26 @@ void miscoptions(void)
 
 int miscvfy(int fldno, char *answer)
 {
+  char list[100];
+
+  switch (fldno) {
+  case 1:
+  case 2:
+  case 3:
+  case 4:
+  case 5:
+  case 6:
+  case 7:
+  case 8:
+  case 9:
+  case 10:
+    if (sscanf(answer, "%[0-9*].%[0-9*].%[0-9*].%[0-9*]", list, &list[15], &list[30], &list[45])
+        != 4) {
+      strcpy(fsdemg, "Invalid format! Enter a string in the format: #.#.#.*");
+      return (VFYREJ);
+    }
+    break;
+  }
   return (vfyadn(fldno, answer));
 }
 
@@ -1379,6 +1396,16 @@ void miscfinish(SHORT save)
   else {
     dfaSetBlk(genbb);
     config.global_max_ip = atol(fsdnan(0));
+    fsdfxt(1, config.exclude_ip[0], 15);
+    fsdfxt(2, config.exclude_ip[1], 15);
+    fsdfxt(3, config.exclude_ip[2], 15);
+    fsdfxt(4, config.exclude_ip[3], 15);
+    fsdfxt(5, config.exclude_ip[4], 15);
+    fsdfxt(6, config.exclude_ip[5], 15);
+    fsdfxt(7, config.exclude_ip[6], 15);
+    fsdfxt(8, config.exclude_ip[7], 15);
+    fsdfxt(9, config.exclude_ip[8], 15);
+    fsdfxt(10, config.exclude_ip[9], 15);
     if (dfaAcqEQ(vdatmp, &config, 0)) dfaUpdateV(&config, sizeof(config));
     prfmsg(SETSAVD);
   }
@@ -1608,26 +1635,30 @@ void grantfinish(SHORT save)
 
 void lockoptions(int add)
 {
+  char *expires;
+
   memset(ctrlbt->data, 0, sizeof(struct lock_rec));
   if (add != 0) {
     fsdroom(CNFB2, lockfsp, 1);
-    sprintf(vdatmp, lockfmt, "UserID", 0, "YES", 0, "YES", 0, ncdate(today()), 0,
-            prntim(5, now() + 60), 0);
+    expires = long_date(ncdate(today()));
+    sprintf(vdatmp, lockfmt, "UserID", 0, "YES", 0, "YES", 0, expires, 0, prntim(5, now() + 60), 0);
     fsdapr(vda->answers, 4096, vdatmp);
     fsdbkg(fsdrft());
     fsdego(lockvfy, lockfinish);
+    galfree(expires);
   }
   else {
     stzcpy(LOCK->key, strupr(spr("U_%s", cncall())), 30);
     if (dfaAcqGE(NULL, ctrlbt->data, 0) && sameto("U_", LOCK->key)) {
       fsdroom(CNFB2, lockfsp, 1);
+      expires = long_date(ncdate(LOCK->expire_date));
       sprintf(vdatmp, lockfmt, LOCK->userid, 0, yesno(LOCK->flags & LCKEXP), 0,
-              yesno(LOCK->flags & LCKSHOW), 0, ncdate(LOCK->expire_date), 0,
-              nctime(LOCK->expire_time), 0);
+              yesno(LOCK->flags & LCKSHOW), 0, expires, 0, nctime(LOCK->expire_time), 0);
       fsdapr(vda->answers, 4096, vdatmp);
       fsdbkg(fsdrft());
       fsdscb->flddat->flags |= FFFAVD;
       fsdego(lockvfy, lockfinish);
+      galfree(expires);
     }
     else {
       prfmsg(LCKNXST);
@@ -1872,7 +1903,8 @@ static void fix_hours(char *text)
     case 46:
     case 49:
     case 52:
-      if (i < len && (text[i] | 0x20) == 'x') text[i] = 'x';
+      if (i == 1 && (text[i] | 0x20) == 'a') text[i] = 'a';
+      else if (i < len && (text[i] | 0x20) == 'x') text[i] = 'x';
       else text[i] = ' ';
       break;
     default:
@@ -2079,4 +2111,56 @@ GBOOL at_maxfromip(char *ip, int limit) // are there "limit" users from this add
   }
   curusr(saved);
   return (full);
+}
+
+int excluded_ip(char *address) // is the address, or a pattern that fits it, excluded from the global limit?
+{
+  UCHAR k, len, part, start, i;
+  int first, second, third, fourth;
+  char octets[4][20];
+  char excluded[4][20];
+
+  len = strlen(address);
+  start = 0;
+  part = 0;
+  for (i = 0; i < len; i++) {
+    if (address[i] == '.') {
+      address[i] = '\0';
+      strcpy(octets[part], &address[start]);
+      part++;
+      start = i + 1;
+      address[i] = '.';
+    }
+  }
+  strcpy(octets[part], &address[start]);
+  for (i = 0; i < 10; i++) {
+    if (sameas(config.exclude_ip[i], address)) return (1);
+    len = strlen(config.exclude_ip[i]);
+    start = 0;
+    part = 0;
+    for (k = 0; k < len; k++) {
+      if (config.exclude_ip[i][k] == '.') {
+        config.exclude_ip[i][k] = '\0';
+        strcpy(excluded[part], &config.exclude_ip[i][start]);
+        part++;
+        start = k + 1;
+        config.exclude_ip[i][k] = '.';
+      }
+    }
+    strcpy(excluded[part], &config.exclude_ip[i][start]);
+    if (sameas(excluded[0], octets[0]) || sameas(excluded[0], "*") || sameas(octets[0], "*"))
+      first = 1;
+    else first = 0;
+    if (sameas(excluded[1], octets[1]) || sameas(excluded[1], "*") || sameas(octets[1], "*"))
+      second = 1;
+    else second = 0;
+    if (sameas(excluded[2], octets[2]) || sameas(excluded[2], "*") || sameas(octets[2], "*"))
+      third = 1;
+    else third = 0;
+    if (sameas(excluded[3], octets[3]) || sameas(excluded[3], "*") || sameas(octets[3], "*"))
+      fourth = 1;
+    else fourth = 0;
+    if (first == 1 && second == 1 && third == 1 && fourth == 1) return (1);
+  }
+  return (0);
 }

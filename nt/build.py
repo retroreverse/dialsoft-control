@@ -1,4 +1,4 @@
-"""Clean build of dialctrl.DLL (DialSoft CONTROL 4.0 NT, 1999-10-03) and comparison with the original.
+"""Clean build of dialctrl.DLL (DialSoft CONTROL 4.0 NT, 2001-05-13) and comparison with the original.
 
     python3 build.py                 delete ref/, obj/, out/ and .wine/, rebuild everything, compare; exit 0 = identical
     python3 build.py quick           the same, but keep the Wine prefix
@@ -8,7 +8,7 @@ Borland C++ 5.0 (BCC32, TLINK32) under Wine, in a private prefix of this folder.
 time of the original link, which TLINK32 writes in the PE header.  TLINK32's output is the DLL; nothing is changed
 after the link.
 """
-import io, os, re, shutil, subprocess, sys, time, zipfile
+import os, re, shutil, subprocess, sys, time, zipfile
 from hashlib import sha256
 from pathlib import Path
 sys.dont_write_bytecode = True
@@ -24,10 +24,9 @@ BCINC = DEDOS / 'research/nt-gsbl/toolchain/BC5/INCLUDE'          # the C and Wi
 FAKETIME = DEDOS / 'research/elwynor-rebuilds/ezedmpst/classic/EZEDMPST/libfaketime.so.1'
 ARCHIVE = Path.home().joinpath('Claude/ibw/bbs/software/MAJORBBS-WORLDGROUP/2 Modules/Sysop & Account Tools/'
                'DialSoft CONTROL/DialSoft CONTROL 4.0 NT.zip')
-MEMBER = 'DIALCTRL.DLL'
 DLL = 'dialctrl.DLL'                                    # as the vendor's link line had it: TLINK32 puts it in the export table
-SHA = '5074404b6f56ee43b5fcd060533724407cc10f9d204b39e74ffaf47030da38ec'
-LINKED = '1999-10-03 21:02:54'                          # PE header; also the time of the DLL in the archive
+SHA = '63062c81e72982da2fafe6091156cc19d9c18b36b2fbfc0d52996ac149656a64'
+LINKED = '2001-05-13 15:22:24'                          # PE header; the archive has the DLL two seconds later
 
 UNITS = ['CTRL', 'RADIUS', 'CTRL2']                      # link order
 FLAGS = '-c -w -w-pro -w-sig -w-par -3 -a8 -WM -D_RTLDLL -DGCWINNT -d -K -k-'.split()
@@ -78,11 +77,9 @@ def stop_wine():
 
 def extract(folder):
     """Take the original DLL out of the release archive, which is only read; return its path."""
-    path = folder / MEMBER
-    with zipfile.ZipFile(ARCHIVE) as z: setup = z.read('NTCTRL.ZIP')
-    with zipfile.ZipFile(io.BytesIO(setup)) as z: data = z.read('DATA.Z')
-    path.write_bytes(installz.read(data, MEMBER))
-    (folder / 'DIALCTRL.MAP').write_bytes(installz.read(data, 'DIALCTRL.MAP'))      # the vendor's own link map
+    path = folder / DLL
+    with zipfile.ZipFile(ARCHIVE) as z: data = z.read('DATA.Z')     # the outer one; NTCTRL.ZIP holds the 1999 build
+    path.write_bytes(installz.read(data, DLL))
     assert digest(path) == SHA, 'not the released DLL'
     return path
 

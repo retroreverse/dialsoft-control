@@ -59,10 +59,12 @@ char cfsp[] =
     "BO(ALT=NO ALT=YES MULTICHOICE) DONE(ALT=SAVE ALT=QUIT ALT=EDIT MULTICHOICE)";
 char globalfmt[] =
     "CCMD=%s%cCKEY=%s%cICMD=%s%cIKEY=%s%cBCMD=%s%cBKEY=%s%cBCMD2=%s%cBKEY2=%s%c"
-    "TCMD=%s%cTKEY=%s%cMCMD=%s%cMKEY=%s%cM2CMD=%s%cM2KEY=%s%cLCMD=%s%cLKEY=%s%c";
+    "TCMD=%s%cTKEY=%s%cMCMD=%s%cMKEY=%s%cM2CMD=%s%cM2KEY=%s%cLCMD=%s%cLKEY=%s%c"
+    "CIDCMD=%s%cCIDKEY=%s%c";
 char globalfsp[] =
     "CCMD(MIN=2) CKEY ICMD(MIN=2) IKEY BCMD(MIN=2) BKEY BCMD2(MIN=2) BKEY2 "
     "TCMD(MIN=2) TKEY MCMD(MIN=2) MKEY M2CMD(MIN=2) M2KEY LCMD(MIN=2) LKEY "
+    "CIDCMD(MIN=2) CIDKEY "
     "DONE(ALT=SAVE ALT=QUIT ALT=EDIT MULTICHOICE)";
 char newfmt[] =
     "RUL=%s%cPUN=%s%cNAM=%s%cADR=%s%cALP=%s%cAGE=%s%cMNAG=%d%cMXAG=%d%cPID=%s%c"
@@ -163,8 +165,12 @@ char pseudofmt[] =
 char pseudofsp[] =
     "SEX(MIN=2) ANS(MIN=2) AGE(MIN=2) IP(MIN=2) NOT(MIN=2) TOT(MIN=2) PAD(MIN=2) "
     "FRE(MIN=2) ANT(MIN=2) DONE(ALT=SAVE ALT=QUIT ALT=EDIT MULTICHOICE)";
-char miscfmt[] = "GLOBALMAXIP=%d%c";
-char miscfsp[] = "GLOBALMAXIP(MIN=0 MAX=255) DONE(ALT=SAVE ALT=QUIT ALT=EDIT MULTICHOICE)";
+char miscfmt[] =
+    "GLOBALMAXIP=%d%cEXCLUDE1=%s%cEXCLUDE2=%s%cEXCLUDE3=%s%cEXCLUDE4=%s%cEXCLUDE5=%s%c"
+    "EXCLUDE6=%s%cEXCLUDE7=%s%cEXCLUDE8=%s%cEXCLUDE9=%s%cEXCLUDE10=%s%c";
+char miscfsp[] =
+    "GLOBALMAXIP(MIN=0 MAX=255) EXCLUDE1 EXCLUDE2 EXCLUDE3 EXCLUDE4 EXCLUDE5 EXCLUDE6 "
+    "EXCLUDE7 EXCLUDE8 EXCLUDE9 EXCLUDE10 DONE(ALT=SAVE ALT=QUIT ALT=EDIT MULTICHOICE)";
 char radiusfmt[] = "KY1=%s%cKY2=%s%c";
 char radiusfsp[] = "KY1 KY2 DONE(ALT=SAVE ALT=QUIT ALT=EDIT MULTICHOICE)";
 
@@ -231,6 +237,7 @@ void EXPORT init__dialctrl(void)
   int first;
   int left;
   int days;
+  int i;
 
   if ((fp = fopen("DIALCTRL.RST", "rt")) != NULL) {
     fclose(fp);
@@ -275,17 +282,17 @@ void EXPORT init__dialctrl(void)
     if (left == 0) {
       DialCTRL &= ~CTLOPEN;
       config.demo_days = DEMOOVER;
-      shocst("Control v3.2 for WG3.2", "This product is expired, call Dialsoft at (973) 335 - 3523!");
+      shocst("Control v4.0 for WG3.2", "This product is expired, call Dialsoft at (973) 335 - 3523!");
     }
     else if (left == ACTGOOD) {
       DialCTRL |= CTLOPEN;
       config.demo_days = DEMOREG;
-      shocst("Control v3.2 for WG3.2", "Thank you for registering!");
+      shocst("Control v4.0 for WG3.2", "Thank you for registering!");
     }
     else {
       DialCTRL |= CTLDEMO;
       config.demo_days = 16 - left;
-      shocst("Control v3.2 for WG3.2", "Product expires in %d days!", left);
+      shocst("Control v4.0 for WG3.2", "Product expires in %d days!", left);
     }
     dfaUpdateV(&config, sizeof(config));
   }
@@ -314,6 +321,8 @@ void EXPORT init__dialctrl(void)
     strcpy(config.mail_key, "NORMAL");
     strcpy(config.line_cmd, "/LINE");
     strcpy(config.line_key, "SYSOP");
+    strcpy(config.callerid_cmd, "/CALLERID");
+    strcpy(config.callerid_key, "SYSOP");
     config.bump_minutes = 3;
     config.options = OPTLOG;
     strcpy(config.bad_phones, "911- 000- 0000 123-4567 411- 976-");
@@ -343,6 +352,7 @@ void EXPORT init__dialctrl(void)
     strcpy(config.fcreds_key, "_FCREDS");
     strcpy(config.anti_key, "_ANTI");
     config.max_logons = 1;
+    for (i = 0; i < 10; i++) strcpy(config.exclude_ip[i], "");
     strcpy(config.ad_file, "ADVERTIS.%d");
     dfaUpdateV(&config, sizeof(config));
   }
@@ -857,7 +867,8 @@ void EXPORT usrsts(void)
         prfmsg(CFG404, config.class_cmd, config.class_key, config.idle_cmd, config.idle_key,
                config.baud_cmd, config.baud_key, config.baud2_cmd, config.baud2_key,
                config.time_cmd, config.time_key, config.month_cmd, config.month_key,
-               config.mail_cmd, config.mail_key, config.line_cmd, config.line_key);
+               config.mail_cmd, config.mail_key, config.line_cmd, config.line_key,
+               config.callerid_cmd, config.callerid_key);
         file_output(vda->fp);
         vda->parent++;
         break;
@@ -1088,11 +1099,13 @@ void EXPORT usrsts(void)
         }
         else dfaGetAbs(NULL, vda->position, 0);
         if ((found = sameto("U_", ctrlbt->data)) > 0) {
+          p = long_date(ncdate(LOCK->expire_date));
           prfmsg(CFG2001, LOCK->userid, yesno(LOCK->flags & LCKEXP), yesno(LOCK->flags & LCKSHOW),
-                 ncdate(LOCK->expire_date), prntim(4, LOCK->expire_time), LOCK->reason,
-                 ncdate(LOCK->create_date), prntim(4, LOCK->create_time), ncdate(LOCK->change_date),
+                 p, prntim(4, LOCK->expire_time), LOCK->reason, ncdate(LOCK->create_date),
+                 prntim(4, LOCK->create_time), ncdate(LOCK->change_date),
                  prntim(4, LOCK->change_time));
           file_output(vda->fp);
+          galfree(p);
         }
         if (found && dfaQueryNX()) vda->position = dfaAbs();
         else {
@@ -1228,7 +1241,8 @@ void EXPORT ctrl_hdlcon(void)
       known = 1;
     }
     strcpy(address, tvar_ipaddr());
-    if (config.global_max_ip != 0 && at_maxfromip(address, config.global_max_ip)) {
+    if (config.global_max_ip != 0 && at_maxfromip(address, config.global_max_ip)
+        && !excluded_ip(address)) {
       IPREC->denied++;
       dfaUpdate(NULL);
       dfaRstBlk();
@@ -1669,6 +1683,7 @@ void EXPORT ctrl_emlsdrou(void)
   int passed;
   int offset;
   char result[80];
+  void *work;
 
   dfaSetBlk(ctrlbt);
   get_times(usaptr->userid, 1);
@@ -1688,7 +1703,7 @@ void EXPORT ctrl_emlsdrou(void)
         }
         else newmsg.forum = 0;
         strcpy(newmsg.to, &config.forward_to[0][offset]);
-        stzcpy(newmsg.from, usaptr->userid, UIDSIZ);
+        stzcpy(newmsg.from, "Sysop", UIDSIZ);
         stzcpy(newmsg.topic,
                passed ? "* New User Notification *" : "* New User Notification * Bad user!", 51);
         newmsg.flags = NODEL | NOMOD;
@@ -1703,7 +1718,14 @@ void EXPORT ctrl_emlsdrou(void)
         prf("%s\r", result);
         *vdatmp = '\r';
         stzcpy(&vdatmp[1], xlttxv(stpans(prfbuf), vdasiz - 1), vdasiz - 1);
-        simpsnd(&newmsg, vdatmp, NULL);
+        newmsg.msgid = ++sv.msgtot;
+        newmsg.crdate = today();
+        newmsg.crtime = now();
+        work = galmalloc(GMEWRKSZ);
+        inigmerq(work);
+        if (valadr(work, newmsg.from, newmsg.to, 0)) gmeSendMsg(work, &newmsg, vdatmp, "", "");
+        clsgmerq(work);
+        galfree(work);
         clrprf();
         if (onsys(&config.forward_to[0][offset])) {
           prfmlt(passed ? NEWUSEM : NEWUSEM2, usaptr);
@@ -2976,6 +2998,10 @@ int glogbl(void)
       outprf(usrnum);
       return (-1);
     }
+    if (sameas(margv[0], config.callerid_cmd) && haskey(config.callerid_key)) {
+      list_callerids();
+      return (-1);
+    }
     if (sameas(margv[0], config.mail_cmd) && haskey(config.mail_key)) {
       rstrin();
       input[100] = '\0';
@@ -4047,4 +4073,25 @@ void ctrl_reset(void) // a channel is reset
     DebugLog("PPP Killing off %s", usaptr->userid);
   }
   (*oldrst)();
+}
+
+char *long_date(char *date) // MM/DD/YY as MM/DD/YYYY, in memory the caller has to free
+{
+  char *text;
+  char year[5];
+
+  text = alczer(20);
+  strncpy(text, date, 6);
+  year[0] = date[6];
+  year[1] = date[7];
+  year[2] = '\0';
+  if (atol(year) < 80) {
+    strcat(text, "20");
+    strcat(text, year);
+  }
+  else {
+    strcat(text, "19");
+    strcat(text, year);
+  }
+  return (text);
 }

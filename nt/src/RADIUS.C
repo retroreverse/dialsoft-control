@@ -14,22 +14,27 @@ int (*old_hdlslim)(char *userid);
 int (*old_hdlauth)(int chan, char *address, char *userid, char *password, int port, char *caller);
 void (*old_hdllogoff)(int chan, char *userid);
 
-int newhdl_seslim(char *userid) // minutes allowed for a session
+#define CALLERSIZ 200 // one entry of the list: the User-ID, then the caller ID
+#define IDSIZ     100
+
+char *callers; // users logged on through RADIUS
+int ncallers;
+
+int newhdl_seslim(char *userid) // minutes allowed for a session; this build returns no value
 {
-  return (360);
 }
 
 int new_hdlauth(int chan, char *address, char *userid, char *password, int port, char *caller)
 {
-  sprintf(g_buffer1, "Userid: %s, CallerID: %s", userid, caller);
   (void)userid;
   (void)caller;
+  add_callerid(userid, caller);
   return (1);
 }
 
 void new_hdllogoff(int chan, char *userid)
 {
-  if (userid != NULL) sprintf(g_buffer1, "User logging off : %s", userid);
+  if (userid != NULL) remove_callerid(userid);
 }
 
 void init_radiuscrap(void)
@@ -58,4 +63,72 @@ void init_radiuscrap(void)
     old_hdllogoff = *hdllogoff2;
     *hdllogoff2 = new_hdllogoff;
   }
+  callers = NULL;
+}
+
+void add_callerid(char *userid, char *callerid)
+{
+  logit("Add callerid 1", 0);
+  if (callers == NULL) {
+    logit("Add callerid 2", 0);
+    callers = galmalloc(CALLERSIZ);
+    ncallers = 1;
+    strcpy(callers, userid);
+    strcpy(callers + IDSIZ, callerid);
+    logit("Add callerid 3", 0);
+  }
+  else {
+    logit("Add callerid 4", 0);
+    ncallers++;
+    callers = realloc(callers, ncallers * CALLERSIZ);
+    strcpy(callers + ncallers * CALLERSIZ - CALLERSIZ, userid);
+    strcpy(callers + ncallers * CALLERSIZ - (CALLERSIZ - IDSIZ), callerid);
+    logit("Add callerid 5", 0);
+  }
+}
+
+void remove_callerid(char *userid)
+{
+  char *left;
+  int i, found;
+
+  logit("remove callerid 1", 0);
+  if (ncallers == 1) {
+    logit("remove callerid 2", 0);
+    galfree(callers);
+    callers = NULL;
+    ncallers = 0;
+  }
+  else {
+    logit("remove callerid 3", 0);
+    for (i = 0; i < ncallers; i++) {
+      logit("remove callerid 4", 0);
+      if (sameas(callers + i * CALLERSIZ, userid)) {
+        found = i;
+        break;
+      }
+    }
+    logit("remove callerid 4", 0);
+    if (i != ncallers) {
+      left = galmalloc((ncallers - 1) * CALLERSIZ);
+      logit("remove callerid 5", 0);
+      if (found > 0) memcpy(left, callers, found * CALLERSIZ);
+      logit("remove callerid 6", 0);
+      if (found < ncallers - 1)
+        memcpy(left + found * CALLERSIZ, callers + found * CALLERSIZ + CALLERSIZ,
+               (ncallers - found - 1) * CALLERSIZ);
+      logit("remove callerid 7", 0);
+      ncallers--;
+    }
+  }
+}
+
+void list_callerids(void)
+{
+  int i;
+
+  for (i = 0; i < ncallers; i++)
+    prf("Userid: %30s  CallerID: %30s\n", callers + i * CALLERSIZ,
+        callers + i * CALLERSIZ + IDSIZ);
+  outprf(usrnum);
 }

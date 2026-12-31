@@ -3,7 +3,9 @@
     python3 -I tools/funcdiff.py                 one line for each function that differs
     python3 -I tools/funcdiff.py name [name...]  the instructions that differ (-a: the whole original listing)
 
-Addresses are replaced by names, from the vendor's link map and ours, or by the text they point to.
+Addresses are replaced by names, or by the text they point to.  The archive has no link map of this build (the
+one beside it is of 1999), so the original gets our names: exports by name, the other functions by order and
+similarity, the data by what the paired instructions refer to.
 The activation functions (SECRET) are never listed, only whether they match."""
 import bisect, collections, difflib, re, struct, subprocess, sys
 from pathlib import Path
@@ -173,8 +175,43 @@ def functions(M):
 
 def load():
     B = Module(HERE / 'out/dialctrl.DLL', [], {}); B.names = publics(HERE / 'out/DIALCTRL.MAP', B); functions(B)
-    A = Module(HERE / 'ref/DIALCTRL.DLL', [], {}); A.names = publics(HERE / 'ref/DIALCTRL.MAP', A); functions(A)
+    A = Module(HERE / 'ref/dialctrl.DLL', [], {}); A.names, A.data = exports(A), []
+    A.names[min(v for v in B.names if v >= B.code + 0x120) - B.code + A.code] = 'first'   # the start-up code is the same
+    last = min(v for v, n in B.names.items() if n.startswith('@__InitExcept'))
+    rule = b''.join(b'.' if any(r <= v < r + 4 for r in B.relocs) else re.escape(B.b[B.off(v):B.off(v) + 1]) for v in range(last, last + 48))
+    A.names[A.code + re.search(rule, A.b[A.off(A.code):], re.S).start()] = '@__InitExcept'
+    functions(A)
+    A.funcs = [(None if n == 'first' else n, a, e) for n, a, e in A.funcs]
     return A, B
+
+
+def exports(M):
+    p = M.off(M.base + struct.unpack_from('<I', M.b, struct.unpack_from('<I', M.b, 60)[0] + 24 + 96)[0])
+    count, table, names, ordinals = struct.unpack_from('<4I', M.b, p + 24)
+    out = {}
+    for i in range(count):
+        q = M.off(M.base + M.dword(M.base + names + 4 * i))
+        va = M.base + M.dword(M.base + table + 4 * struct.unpack_from('<H', M.b, M.off(M.base + ordinals) + 2 * i)[0])
+        if M.incode(va): out[va] = M.b[q:M.b.index(b'\0', q)].decode().removeprefix('_')
+    return out
+
+
+def name_data(A, B, named):
+    """Give the data of A the names of B, by a vote of the instructions that agree in the paired functions."""
+    votes = collections.defaultdict(collections.Counter)
+    for _, a, b in named:
+        x, y = A.dis(*a), B.dis(*b)
+        shape = lambda M, l: [re.sub(r'0x[0-9a-f]{6,}', '@', s) for _, _, s in l]
+        for i, j, n in difflib.SequenceMatcher(None, shape(A, x), shape(B, y), False).get_matching_blocks():
+            if n < 3: continue
+            for (v, k, _), (w, _, _) in zip(x[i:i + n], y[j:j + n]):
+                for d in range(k):
+                    if v + d in A.relocs and w + d in B.relocs:
+                        t, u = A.dword(v + d), B.dword(w + d)
+                        i0 = bisect.bisect_right(B.data, (u, '~')) - 1
+                        if i0 >= 0 and not B.incode(u): votes[B.data[i0][1]][t - (u - B.data[i0][0])] += 1
+    A.data = sorted((c.most_common(1)[0][0], n) for n, c in votes.items())
+    for M in (A, B): M.data.append((M.sec['DATA'][0] + M.sec['DATA'][3], 'end'))
 
 
 def align(A, B):
@@ -188,7 +225,7 @@ def align(A, B):
     ys = [(n, a, e, key(B, a, e)) for n, a, e in B.funcs]
     n, m = len(xs), len(ys)
     S = [[0] * (m + 1) for _ in range(n + 1)]
-    W = [[(1e4 if x[0] and x[0] == y[0] else 0 if x[0] or y[0] else sim(x[3], y[3])) for y in ys] for x in xs]
+    W = [[(1e4 if x[0] and x[0] == y[0] else 0 if x[0] else sim(x[3], y[3])) for y in ys] for x in xs]
     for i in range(n - 1, -1, -1):
         for j in range(m - 1, -1, -1): S[i][j] = max(S[i + 1][j], S[i][j + 1], S[i + 1][j + 1] + W[i][j])
     i = j = 0; pairs = []
@@ -212,6 +249,7 @@ def main():
         name = b[0] or B.names.get(b[1]) or f'static_{a[1]:x}'
         A.names[a[1]] = B.names[b[1]] = name
         named.append((name, a[1:], b[1:]))
+    name_data(A, B, named)
     same = 0
     for name, a, b in named:
         if want and name not in want and f'{a[0]:x}' not in want: continue
@@ -242,7 +280,7 @@ def main():
             else:
                 for k in range(i1, i2): print(f'  - {X[k]}    ; {x[k][0]:x}')
                 for k in range(j1, j2): print(f'  + {Y[k]}')
-    lone = {n: (a, e) for n, a, e in A.funcs if n and a not in {x[0] for _, x, _ in named}}
+    lone = {n or f'{a:x}': (a, e) for n, a, e in A.funcs if a not in {x[0] for _, x, _ in named}}
     for name in set(want) & set(lone):
         if name in SECRET: print(name, 'is not listed'); continue
         print(f'==== {name}: original only, {lone[name][0]:x}')

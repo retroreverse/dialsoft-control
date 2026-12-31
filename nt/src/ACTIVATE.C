@@ -116,6 +116,56 @@ int dialact(char *code, char *serial, int product)
     expected[6] = expected[4] + serial[2] - 31;
     expected[7] = '\0';
     break;
+  case 12:
+    expected[0] = serial[1] + serial[2] - 34;
+    expected[1] = serial[2] + serial[1] - 33;
+    expected[2] = serial[5] + serial[3] - 31;
+    expected[3] = serial[6] + serial[4] - 31;
+    expected[4] = serial[1] + serial[1] - 30;
+    expected[5] = expected[3] + serial[2] - 33;
+    expected[6] = expected[4] + serial[2] - 30;
+    expected[7] = '\0';
+    break;
+  case 13:
+    expected[0] = serial[1] + serial[1] - 32;
+    expected[1] = serial[2] + serial[1] - 33;
+    expected[2] = serial[3] + serial[1] - 33;
+    expected[3] = serial[1] + serial[5] - 31;
+    expected[4] = serial[1] + serial[1] - 31;
+    expected[5] = expected[4] + serial[2] - 33;
+    expected[6] = expected[4] + serial[3] - 33;
+    expected[7] = '\0';
+    break;
+  case 14:
+    expected[0] = serial[1] + serial[1] - 32;
+    expected[1] = serial[1] + serial[2] - 34;
+    expected[2] = serial[3] + serial[3] - 31;
+    expected[3] = serial[1] + serial[5] - 31;
+    expected[4] = serial[2] + serial[1] - 34;
+    expected[5] = expected[3] + serial[2] - 33;
+    expected[6] = expected[1] + serial[3] - 33;
+    expected[7] = '\0';
+    break;
+  case 15:
+    expected[0] = serial[2] + serial[1] - 32;
+    expected[1] = serial[3] + serial[3] - 34;
+    expected[2] = serial[1] + serial[3] - 33;
+    expected[3] = serial[3] + serial[1] - 31;
+    expected[4] = serial[4] + serial[2] - 34;
+    expected[5] = expected[3] + serial[2] - 32;
+    expected[6] = expected[2] + serial[2] - 33;
+    expected[7] = '\0';
+    break;
+  case 16:
+    expected[0] = serial[2] + serial[0] - 31;
+    expected[1] = serial[2] + serial[3] - 34;
+    expected[2] = serial[3] + serial[2] - 30;
+    expected[3] = serial[4] + serial[1] - 31;
+    expected[4] = serial[4] + serial[2] - 34;
+    expected[5] = expected[2] + serial[4] - 32;
+    expected[6] = expected[4] + serial[2] - 33;
+    expected[7] = '\0';
+    break;
   }
   if (sameas(expected, code)) return (ACTGOOD);
   return (check_gen(product));
