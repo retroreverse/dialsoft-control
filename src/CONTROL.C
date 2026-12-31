@@ -6,24 +6,24 @@
 #include "CONTROL.H"
 
 #ifdef GCWINNT
-char verinfo[] = "CONTROL 1.7";
+char verinfo[] = "CONTROL 1.7";  /* Module version shown to the host */
 #else
-char verinfo[] = "CONTROL 2.0";
+char verinfo[] = "CONTROL 2.0";  /* Module version shown to the host */
 #endif
-void (*old_stsrou)(void) = NULL;
-int month_days[13] = {0, 30, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365};
-char *month_names[12] = {"January", "February", "March",     "April",   "May",      "June",
+void (*old_stsrou)(void) = NULL;  /* Previous host handler for stsrou */
+int month_days[13] = {0, 30, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365};  /* Cumulative days before each month */
+char *month_names[12] = {"January", "February", "March",     "April",   "May",      "June",  /* Month labels for date output */
                          "July",    "August",   "September", "October", "November", "December"};
-char *newuser_punish_names[3] = {"Hangup", "Suspend", "Delete"};
-char *rodent_punish_names[4] = {"Hangup", "Suspend", "LockOut", "NoMore/P's"};
-char *priority_names[5] = {"None", "Low", "Medium", "High", "Top"};
-char *group_names[7] = {"*Empty*", "Modem", "Locked Modem",   "Serial",
+char *newuser_punish_names[3] = {"Hangup", "Suspend", "Delete"};  /* Actions available for signup violations */
+char *rodent_punish_names[4] = {"Hangup", "Suspend", "LockOut", "NoMore/P's"};  /* Actions available for abuse violations */
+char *priority_names[5] = {"None", "Low", "Medium", "High", "Top"};  /* Display labels indexed by priority */
+char *group_names[7] = {"*Empty*", "Modem", "Locked Modem",   "Serial",  /* Display labels indexed by line group */
                         "X.25",    "LAN",   "TCP/IP or Other"};
-char *bump_type_names[2] = {"Time/Call", "Time/Day"};
-char *ip_field_names[6] = {"None",       "Company", "StreetAddress",
+char *bump_type_names[2] = {"Time/Call", "Time/Day"};  /* Time limits available in the editor */
+char *ip_field_names[6] = {"None",       "Company", "StreetAddress",  /* Account fields available for IP storage */
                            "City/State", "Country", "PhoneNumber"};
 
-struct module block = {"",         user_logon,  user_input, status_input, NULL,
+struct module block = {"",         user_logon,  user_input, status_input, NULL,  /* Callbacks registered with the host */
 #ifdef GCWINNT
                        user_logon, user_hangup, midnight,   delete_user,  shut_down};
 #else
@@ -31,42 +31,44 @@ struct module block = {"",         user_logon,  user_input, status_input, NULL,
 #endif
 
 #ifdef GCWINNT
-DFAFILE *ctlbt;
-HMCVFILE ctlmb;
+DFAFILE *ctlbt;  /* DFA handle for CONTROL records */
+HMCVFILE ctlmb;  /* CONTROL message catalog */
 #else
-struct btvblk *ctlbt;
-FILE *ctlmb;
+struct btvblk *ctlbt;  /* Btrieve handle for CONTROL records */
+FILE *ctlmb;  /* CONTROL message catalog */
 #endif
-char tcpip_var[20];
-struct ctl_status ctl;
-long ctl_flags;
-struct config_rec config;
-struct ctl_user *ctlusr;
+char tcpip_var[20];  /* Text variable for the TCP/IP address */
+struct ctl_status ctl;  /* Shared CONTROL runtime state */
+long ctl_flags;  /* Active CONTROL options */
+struct config_rec config;  /* Module configuration in memory */
+struct ctl_user *ctlusr;  /* Session state indexed by channel */
 #ifdef GCWINNT
-GBOOL (*old_vallon)(void);
+GBOOL (*old_vallon)(void);  /* Previous host handler for vallon */
 #else
-int (*old_vallon)(void);
+int (*old_vallon)(void);  /* Previous host handler for vallon */
 #endif
-int (*old_chkacc)(void);
-void (*old_hdlcon)(void);
-void (*old_emlsdrou)(void);
-int (*old_chkuid)(char *userid);
-int (*old_chkpsw)(char *password);
-void (*old_decusr)(void);
-void (*old_newmsghook)(char *work, struct message *msg, char *text);
+int (*old_chkacc)(void);  /* Previous host handler for chkacc */
+void (*old_hdlcon)(void);  /* Previous host handler for hdlcon */
+void (*old_emlsdrou)(void);  /* Previous host handler for emlsdrou */
+int (*old_chkuid)(char *userid);  /* Previous host handler for chkuid */
+int (*old_chkpsw)(char *password);  /* Previous host handler for chkpsw */
+void (*old_decusr)(void);  /* Previous host handler for decusr */
+void (*old_newmsghook)(char *work, struct message *msg, char *text);  /* Previous host handler for newmsghook */
 
 #ifdef GCWINNT
+/* Return the file stem without the path or extension. */
 char *fnroot(char *filename) // the name of a file without its folder and extension
 {
-  static char root[128];
+  static char root[128];  /* File stem returned to the caller */
 
   return (fileparts(GCPART_FILE, filename, root, sizeof(root)));
 }
 
 #endif
+/* Check the supplied module code against the host installation. */
 int check_code(char *code)
 {
-  char expected[8];
+  char expected[8];  /* Comparison buffer for the supplied code */
 
 #ifdef GCWINNT
   expected[0] = bturno[5] + bturno[0] + 220;
@@ -91,9 +93,10 @@ int check_code(char *code)
   return (sameas(expected, code));
 }
 
+/* Register CONTROL and install its connection and accounting hooks. */
 void EXPORT init__dialctrl(void)
 {
-  FILE *fp;
+  FILE *fp;  /* Open file stream */
   int first;
 
   if ((fp = fopen("DIALCTRL.RST", "rt")) != NULL) {
@@ -354,6 +357,7 @@ void EXPORT init__dialctrl(void)
   register_keys();
 }
 
+/* Enter the requested input state while suppressing interruptions. */
 void start_cycle(int substt)
 {
   if (!(usrptr->flags & NOINJO)) {
@@ -365,6 +369,7 @@ void start_cycle(int substt)
   btuinj(usrnum, CYCLE);
 }
 
+/* Restore the interruption settings saved on entry to the menu. */
 void end_cycle(void)
 {
   if (ctlusr[usrnum].flags & USRNOINJ) usrptr->flags &= ~NOINJO;
@@ -379,6 +384,7 @@ void end_cycle(void)
   }
 }
 
+/* Route host status events to the active CONTROL session. */
 void status_input(void)
 {
   char *names[3] = {"None", "Galacticomm ICO", "Vircom MajorTCP/IP"};
@@ -387,13 +393,13 @@ void status_input(void)
   int count;
   char *p;
   char line[128];
-  char sun[54];
-  char mon[54];
-  char tue[54];
-  char wed[54];
-  char thu[54];
-  char fri[54];
-  char sat[54];
+  char sun[54];  /* Access schedule for Sunday */
+  char mon[54];  /* Access schedule for Monday */
+  char tue[54];  /* Access schedule for Tuesday */
+  char wed[54];  /* Access schedule for Wednesday */
+  char thu[54];  /* Access schedule for Thursday */
+  char fri[54];  /* Access schedule for Friday */
+  char sat[54];  /* Access schedule for Saturday */
 
   if (usrptr->state == ctl.state) {
     setmbk(ctlmb);
@@ -1318,6 +1324,7 @@ void status_input(void)
   else dfsthn();
 }
 
+/* Apply line restrictions when a connection arrives. */
 void new_connect(void)
 {
   int first;
@@ -1407,6 +1414,7 @@ void new_connect(void)
   (*old_hdlcon)();
 }
 
+/* Tell the caller why access was denied and end the login attempt. */
 int reject_logon(void)
 {
   if (ctlusr[usrnum].flags & USRCHECK) {
@@ -1424,14 +1432,16 @@ int reject_logon(void)
 }
 
 #ifdef GCWINNT
+/* Check whether the named account may start a RADIUS session. */
 int EXPORT DIA__RADIUS(char *userid)
 #else
+/* Check whether the named account may start a RADIUS session. */
 int EXPORT dia__radius(char *userid)
 #endif
 {
-  struct usracc account;
+  struct usracc account;  /* Account being checked */
   int i;
-  int access;
+  int access;  /* Result of the access checks */
 
 #ifdef GCWINNT
   dfaSetBlk(accbb);
@@ -1481,14 +1491,17 @@ int EXPORT dia__radius(char *userid)
 }
 
 #ifdef GCWINNT
+/* Return the RADIUS time allowance in seconds. */
 long EXPORT DIA__RADTIME(void)
 #else
+/* Return the RADIUS time allowance in seconds. */
 long EXPORT dia__radtime(void)
 #endif
 {
   return (ctl.radius * 60L);
 }
 
+/* Apply CONTROL's account checks during login. */
 int check_account(void)
 {
   int result;
@@ -1501,14 +1514,16 @@ int check_account(void)
 }
 
 #ifdef GCWINNT
+/* Check the caller against the configured login restrictions. */
 GBOOL validate_logon(void)
 #else
+/* Check the caller against the configured login restrictions. */
 int validate_logon(void)
 #endif
 {
   char i;
 #ifndef GCWINNT
-  char *userid;
+  char *userid;  /* Account identifier */
 #endif
 
   if (!(ctlusr[usrnum].flags & USRCHECK)) {
@@ -1586,6 +1601,7 @@ int validate_logon(void)
   return (1);
 }
 
+/* Look for a lock that applies to the connecting caller. */
 int check_lock(void)
 {
 #ifdef GCWINNT
@@ -1633,6 +1649,7 @@ int check_lock(void)
   return (1);
 }
 
+/* Test the caller's class against the line policy. */
 int check_class(void)
 {
   int users;
@@ -1667,6 +1684,7 @@ int check_class(void)
   return (1);
 }
 
+/* Look for a matching access grant. */
 void check_grant(int remove)
 {
   if (ctlusr[usrnum].flags & USRGRANT) {
@@ -1711,10 +1729,11 @@ void check_grant(int remove)
   }
 }
 
+/* Apply the access rules associated with the caller's keys. */
 int check_keys(void)
 {
   int i;
-  int access;
+  int access;  /* Result of the access checks */
   int minutes;
   int weight;
 
@@ -1755,6 +1774,7 @@ int check_keys(void)
   return (access);
 }
 
+/* Check the proposed account against the new user rules. */
 int check_newuser(char *result)
 {
   int i;
@@ -1873,6 +1893,7 @@ int check_newuser(char *result)
   return (1);
 }
 
+/* Apply CONTROL's new account policy. */
 void new_user(void)
 {
   static struct message newmsg;
@@ -2024,6 +2045,7 @@ void new_user(void)
   }
 }
 
+/* Validate the proposed user ID during signup. */
 int check_userid(char *userid)
 {
   int result;
@@ -2076,10 +2098,11 @@ int check_userid(char *userid)
   return (result);
 }
 
+/* Check the password submitted during signup. */
 int check_password(char *password)
 {
 #ifndef GCWINNT
-  int save_usrnum;
+  int save_usrnum;  /* Channel to restore after switching users */
 #endif
   int ok;
 
@@ -2149,6 +2172,7 @@ int check_password(char *password)
   return (ok);
 }
 
+/* Install CONTROL's Teleconference status hook. */
 void hook_teleconf(void)
 {
   int i;
@@ -2167,6 +2191,7 @@ void hook_teleconf(void)
     }
 }
 
+/* Process Teleconference status changes for the current line. */
 void teleconf_status(void)
 {
   if (config.rodent & TELEPROT && usrptr->substt == 2 && usrptr->flags & NOGLOB
@@ -2180,6 +2205,7 @@ void teleconf_status(void)
   else if (old_stsrou != NULL) (*old_stsrou)();
 }
 
+/* Handle the host notification for a newly posted message. */
 void new_message(char *work, struct message *msg, char *text)
 {
   int found;
@@ -2227,6 +2253,7 @@ void new_message(char *work, struct message *msg, char *text)
   if (old_newmsghook != NULL) (*old_newmsghook)(work, msg, text);
 }
 
+/* Apply the caller's current credit rate. */
 void charge_user(void)
 {
 #ifdef GCWINNT
@@ -2250,6 +2277,7 @@ void charge_user(void)
   (*old_decusr)();
 }
 
+/* Run the per-second connection checks. */
 void every_second(void)
 {
 #ifdef GCWINNT
@@ -2274,6 +2302,7 @@ void every_second(void)
   rtkick(1, every_second);
 }
 
+/* Run the minute timer for active sessions. */
 void every_minute(void)
 {
   ctl.yearday = ddday(today()) - 1;
@@ -2304,6 +2333,7 @@ void every_minute(void)
   }
 }
 
+/* Run the two-minute maintenance cycle. */
 void every_2minutes(void)
 {
   struct message msg;
@@ -2338,16 +2368,17 @@ void every_2minutes(void)
   }
 }
 
+/* Review connected users for line and time limits. */
 void check_users(int taskid)
 {
 #ifdef GCWINNT
-  static int channo = 0;
+  static int channo = 0;  /* Host channel number */
 #else
-  static int channo;
+  static int channo;  /* Host channel number */
 #endif
-  int target;
+  int target;  /* Target of the current action */
   int best;
-  int unum;
+  int unum;  /* User channel number */
   char *p;
   char *q;
 
@@ -2501,12 +2532,13 @@ void check_users(int taskid)
 #endif
 }
 
+/* Recalculate the credit rates for active callers. */
 void check_rates(int taskid)
 {
 #ifdef GCWINNT
-  static long keypos = 0;
+  static long keypos = 0;  /* Position in the access key list */
 #else
-  static long keypos;
+  static long keypos;  /* Position in the access key list */
 #endif
   int found;
 
@@ -2559,20 +2591,22 @@ void check_rates(int taskid)
 }
 
 #ifdef GCWINNT
+/* Set up CONTROL's per-line state at login. */
 GBOOL user_logon(void)
 #else
+/* Set up CONTROL's per-line state at login. */
 int user_logon(void)
 #endif
 {
 #ifdef GCWINNT
-  int host;
+  int host;  /* Host selected for the connection */
 #else
-  char host[2];
+  char host[2];  /* Host selected for the connection */
 #endif
   int stay;
   char *field;
   struct clstab *class;
-  int substt;
+  int substt;  /* Input state within the module */
 
   stay = 0;
   class = usrptr->cltptr;
@@ -2717,8 +2751,10 @@ int user_logon(void)
 }
 
 #ifdef GCWINNT
+/* Dispatch the caller's reply according to the current menu state. */
 GBOOL user_input(void)
 #else
+/* Dispatch the caller's reply according to the current menu state. */
 int user_input(void)
 #endif
 {
@@ -2727,8 +2763,8 @@ int user_input(void)
   char *next;
   int first, last;
 #ifndef GCWINNT
-  int substt;
-  int state;
+  int substt;  /* Input state within the module */
+  int state;  /* Current processing state */
 #endif
 
   setmbk(ctlmb);
@@ -3363,6 +3399,7 @@ int user_input(void)
   return (1);
 }
 
+/* Release the line state when the caller disconnects. */
 void user_hangup(void)
 {
   int i;
@@ -3415,11 +3452,12 @@ void user_hangup(void)
   ctlusr[usrnum].bump_score = 0;
 }
 
+/* Run the daily maintenance callback. */
 void midnight(void)
 {
   long minutes;
   int i;
-  FILE *fp;
+  FILE *fp;  /* Open file stream */
 
   setmbk(ctlmb);
   if ((fp = fopen("DIALCTRL\\CLSSTATS.TXT", "at")) != NULL) {
@@ -3467,6 +3505,7 @@ void midnight(void)
   rstmbk();
 }
 
+/* Remove CONTROL data for a deleted account. */
 void delete_user(char *userid)
 {
 #ifdef GCWINNT
@@ -3485,11 +3524,12 @@ void delete_user(char *userid)
 #ifdef GCWINNT
 void shut_down(void)
 #else
+/* Close the module's files when the host shuts down. */
 void shutdown(void)
 #endif
 {
   int msgnum;
-  FILE *fp;
+  FILE *fp;  /* Open file stream */
 
   setmbk(ctlmb);
 #ifdef GCWINNT
@@ -3523,10 +3563,11 @@ void shutdown(void)
   clsmsg(ctlmb);
 }
 
+/* Recognize CONTROL commands typed outside the module. */
 int global_command(void)
 {
   int i;
-  char *userid;
+  char *userid;  /* Account identifier */
 
   ctlusr[usrnum].idle_secs = 0;
   ctlusr[usrnum].flags &= ~USRIDLE;
@@ -3784,6 +3825,7 @@ int global_command(void)
   return (0);
 }
 
+/* Collect connection speed statistics. */
 void poll_baud(void)
 {
   int count;
@@ -3816,6 +3858,7 @@ void poll_baud(void)
   else outprf(usrnum);
 }
 
+/* Collect usage by account class. */
 void poll_classes(void)
 {
   int locked;
@@ -3885,6 +3928,7 @@ void poll_classes(void)
 #endif
 }
 
+/* Collect usage by connection line. */
 void poll_lines(void)
 {
 #ifndef GCWINNT
@@ -3947,6 +3991,7 @@ void poll_lines(void)
 #endif
 }
 
+/* Finish the current statistics poll. */
 void end_poll(int msgnum)
 {
   prfmsg(msgnum);
@@ -3957,6 +4002,7 @@ void end_poll(int msgnum)
   outprf(usrnum);
 }
 
+/* Display the menu for the current input state. */
 void show_menu(void)
 {
   prfmsg(MAIN14);
@@ -3967,6 +4013,7 @@ void show_menu(void)
   prfmsg(MAINPRM1, verinfo);
 }
 
+/* Prompt the caller for a CONTROL menu selection. */
 void main_prompt(void)
 {
   condex();
@@ -3975,6 +4022,7 @@ void main_prompt(void)
   prfmsg(MAINPRM1, verinfo);
 }
 
+/* Dispatch the caller's main menu selection. */
 void main_menu(void)
 {
   if (margc == 0) {
@@ -4251,6 +4299,7 @@ void main_menu(void)
   }
 }
 
+/* Test whether the selected entry falls within the current scope. */
 int in_scope(int host)
 {
   char *start;
@@ -4273,10 +4322,11 @@ int in_scope(int host)
   return (0);
 }
 
+/* Set up the control settings for a line. */
 void define_line(void)
 {
   int first, last;
-  int unum;
+  int unum;  /* User channel number */
   char *start;
   char *p;
   char channel[10];
@@ -4320,11 +4370,12 @@ void define_line(void)
   prfmsg(ENDLIN);
 }
 
+/* Build the file name for the session log. */
 char *spy_filename(char *userid)
 {
   char n;
   char name[9];
-  FILE *fp;
+  FILE *fp;  /* Open file stream */
   char i;
   char line[80];
 
@@ -4353,6 +4404,7 @@ char *spy_filename(char *userid)
   return (spr("DIALCTRL\\%s.TXT", name));
 }
 
+/* Count records matching the current selection. */
 int count_matches(char *text, char *words)
 {
   int i;
@@ -4379,6 +4431,7 @@ int count_matches(char *text, char *words)
   return (matches);
 }
 
+/* Read the selected account for inspection. */
 int load_account(void)
 {
   char ansi;
@@ -4462,6 +4515,7 @@ int load_account(void)
   return (0);
 }
 
+/* Display records matching the current selection. */
 void list_records(void)
 {
   cncall();
@@ -4522,6 +4576,7 @@ void list_records(void)
   }
 }
 
+/* Register CONTROL's access key handlers. */
 void register_keys(void)
 {
   if (!(ctl_flags & KEYSEX)) register_pseudok(config.sex_key, sex_key);
@@ -4536,6 +4591,7 @@ void register_keys(void)
   ctl_flags |= KEYALL;
 }
 
+/* Match the account's sex field against the requested value. */
 int sex_key(int unum, char *lock)
 {
 #ifdef GCWINNT
@@ -4548,9 +4604,10 @@ int sex_key(int unum, char *lock)
   return (0);
 }
 
+/* Grant access when the account lacks the named key. */
 int not_key(int unum, char *lock)
 {
-  char *key;
+  char *key;  /* Access key being checked */
 
 #ifdef GCWINNT
   if (usroff(unum)->flags & MASTER) return (1);
@@ -4561,6 +4618,7 @@ int not_key(int unum, char *lock)
   return (*key != '\0' && *key != '_' ? !uidkey(uacoff(unum)->userid, key) : 0);
 }
 
+/* Match the account's ANSI preference against the lock. */
 int ansi_key(int unum, char *lock)
 {
 #ifdef GCWINNT
@@ -4573,11 +4631,12 @@ int ansi_key(int unum, char *lock)
                                      : (samend(lock, "=OFF") ? !(uacoff(unum)->ansifl & 1) : 0)));
 }
 
+/* Test the caller's IP address against the configured lock. */
 int ip_key(int unum, char *lock)
 {
   char *test;
-  int match;
-  int save_usrnum;
+  int match;  /* Text comparison result */
+  int save_usrnum;  /* Channel to restore after switching users */
 
   match = 0;
   save_usrnum = usrnum;
@@ -4599,6 +4658,7 @@ int ip_key(int unum, char *lock)
   return (match);
 }
 
+/* Compare age or credit totals with a numeric lock. */
 int number_key(int unum, char *lock)
 {
   char *test;
@@ -4644,9 +4704,10 @@ int number_key(int unum, char *lock)
   return (0);
 }
 
+/* Require the named key and reject its ANTI counterpart. */
 int anti_key(int unum, char *lock)
 {
-  char *key;
+  char *key;  /* Access key being checked */
 
 #ifdef GCWINNT
   if (usroff(unum)->flags & MASTER) return (1);
@@ -4664,12 +4725,14 @@ int anti_key(int unum, char *lock)
 }
 
 #ifdef GCWINNT
+/* Write a CONTROL event to the audit log. */
 void audit(char *text, int style)
 #else
+/* Write a CONTROL event to the audit log. */
 void audit(char *text, char style)
 #endif
 {
-  FILE *fp;
+  FILE *fp;  /* Open file stream */
 
 #ifdef GCWINNT
   if ((fp = fopen(spr("DIALCTRL\\%s.LOG", prndat(4, today(), '-')), "at")) == NULL)
@@ -4714,19 +4777,21 @@ void audit(char *text, char style)
 }
 
 #ifdef GCWINNT
+/* Apply a lock to the selected account. */
 void lock_user(SHORT minutes, char *reason, char show)
 #else
+/* Apply a lock to the selected account. */
 void lock_user(int minutes, char *reason, char show)
 #endif
 {
 #ifdef GCWINNT
   USHORT hour;
   USHORT minute;
-  USHORT day;
+  USHORT day;  /* Time reference from cofdat */
 #else
   int hour;
   int minute;
-  int day;
+  int day;  /* Time reference from cofdat */
 #endif
 
 #ifdef GCWINNT
@@ -4776,6 +4841,7 @@ void lock_user(int minutes, char *reason, char show)
 #endif
 }
 
+/* Find the rule covering the caller's IP address. */
 int find_ip(int *host)
 {
   int octet1;
@@ -4783,7 +4849,7 @@ int find_ip(int *host)
   int octet3;
   int octet4;
   int found;
-  char address[20];
+  char address[20];  /* Address used for matching */
 
   found = 0;
   stzcpy(address, tvar_ipaddress(), 20);
@@ -4806,10 +4872,11 @@ int find_ip(int *host)
   return (found);
 }
 
+/* Display the configured advertisement to the caller. */
 int show_ad(void)
 {
   static int adnum = 1;
-  FILE *fp;
+  FILE *fp;  /* Open file stream */
 
   cncall();
   if (config.ad_file[0] != '\0' && (vda->fp = fopen(spr(config.ad_file, adnum), "rt")) != NULL) {
@@ -4824,6 +4891,7 @@ int show_ad(void)
   return (0);
 }
 
+/* Send file contents to the current caller. */
 void file_output(FILE *fp)
 {
   char *p;
@@ -4834,11 +4902,12 @@ void file_output(FILE *fp)
   clrprf();
 }
 
+/* Display the selected account's connection time totals. */
 void show_time(char *userid)
 {
   int i;
   int month;
-  char *key;
+  char *key;  /* Account time record key */
   long minutes;
   long total;
 
@@ -4880,11 +4949,12 @@ void show_time(char *userid)
 #endif
 }
 
+/* Display one month of daily connection time for the account. */
 void show_month(char *userid, int month)
 {
   int i;
   int weekday;
-  char *key;
+  char *key;  /* Account time record key */
   long total;
   int first;
 
@@ -4938,6 +5008,7 @@ void show_month(char *userid, int month)
   }
 }
 
+/* Format a number for the editor. */
 char *edit_number(long number)
 {
   char n;
@@ -4954,9 +5025,10 @@ char *edit_number(long number)
   return (spr("%s", &text[n]));
 }
 
+/* Load or initialize the time record keyed by user ID. */
 void get_times(char *userid, int newuser)
 {
-  char *key;
+  char *key;  /* Account time record key */
 
   key = spr("T_%s", userid);
 #ifdef GCWINNT
@@ -4985,6 +5057,7 @@ void get_times(char *userid, int newuser)
   }
 }
 
+/* Test whether all letters in the text have the same case. */
 int one_case(char *text)
 {
   char *p;
@@ -5000,6 +5073,7 @@ int one_case(char *text)
   return (0);
 }
 
+/* Check whether the named account has an active session. */
 int is_online(char *userid)
 {
 #ifdef GCWINNT
@@ -5025,8 +5099,10 @@ int is_online(char *userid)
 }
 
 #ifdef GCWINNT
+/* Count matching lines and return the percentage occupied. */
 SHORT line_usage(char *line_key)
 #else
+/* Count matching lines and return the percentage occupied. */
 int line_usage(char *line_key)
 #endif
 {
@@ -5046,6 +5122,7 @@ int line_usage(char *line_key)
   return (ctl.lines != 0 ? ctl.in_use * 100 / ctl.lines : 0);
 }
 
+/* Check the user's access to the requested key. */
 int user_has_key(char *userid, char *lock)
 {
   int found;

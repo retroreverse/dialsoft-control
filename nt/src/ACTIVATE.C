@@ -10,9 +10,10 @@ struct trial_rec {
 #define TRIALDAYS 15 // length of the trial
 
 /* Returns ACTGOOD for the right code, otherwise the number of trial days left. */
+/* Handle the module activation request. */
 int dialact(char *code, char *serial, int product)
 {
-  char expected[8];
+  char expected[8];  /* Comparison buffer for the supplied code */
 
   switch (product) {
   case 1:
@@ -172,11 +173,12 @@ int dialact(char *code, char *serial, int product)
 }
 
 /* Trial days left for a product, 0 when they are used up. */
+/* Validate the supplied activation information. */
 int check_gen(int product)
 {
-  char key[12];
+  char key[12];  /* Access key being checked */
   struct trial_rec trial;
-  int used;
+  int used;  /* Time reference from cofdat */
 
   dfaSetBlk(dfaOpen("wgsgen2.dat", 8192, NULL));
   sprintf(key, "%d", product);

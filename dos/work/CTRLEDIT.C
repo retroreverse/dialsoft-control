@@ -13,15 +13,17 @@ char no_hours[54] =
 /****************************************************************************/
 
 #ifdef GCWINNT
+/* Return the percentage of controlled lines currently occupied. */
 SHORT percent_full(void) // percentage of controlled lines in use
 #else
+/* Return the percentage of controlled lines currently occupied. */
 int percent_full(void) // percentage of controlled lines in use
 #endif
 {
 #ifdef GCWINNT
-  SHORT busy;
+  SHORT busy;  /* Number of occupied controlled lines */
 #else
-  int busy;
+  int busy;  /* Number of occupied controlled lines */
 #endif
 
   busy = 0;
@@ -34,6 +36,7 @@ int percent_full(void) // percentage of controlled lines in use
   return (ctl.controlled != 0 ? busy * 100 / ctl.controlled : 0);
 }
 
+/* Return the elapsed idle time for text substitution. */
 char *tvar_idle(void)
 {
   int hours, minutes, seconds;
@@ -48,15 +51,17 @@ char *tvar_idle(void)
   return (spr("%d", seconds));
 }
 
+/* Return the line priority for text substitution. */
 char *tvar_priority(void)
 {
   if (ctlusr[usrnum].priority < 0 || ctlusr[usrnum].priority > 4) ctlusr[usrnum].priority = 0;
   return (priority_names[ctlusr[usrnum].priority]);
 }
 
+/* Return the connecting host name for text substitution. */
 char *tvar_fromhost(void)
 {
-  int host;
+  int host;  /* Host selected for the connection */
 
   IPREC->name[0] = '\0';
 #ifdef GCWINNT
@@ -74,24 +79,28 @@ char *tvar_fromhost(void)
   return (IPREC->name);
 }
 
+/* Return the percentage of busy lines for text substitution. */
 char *tvar_full(void)
 {
   return (spr("%d", percent_full()));
 }
 
+/* Return the bump score for text substitution. */
 char *tvar_kill(void)
 {
   return (l2as((long)ctlusr[usrnum].bump_score));
 }
 
+/* Return the combined line and key credit rate for text substitution. */
 char *tvar_creditrate(void)
 {
   return (l2as((long)ctlusr[usrnum].line_rate + (long)ctlusr[usrnum].key_rate));
 }
 
+/* Return the caller IP address for text substitution. */
 char *tvar_ipaddress(void)
 {
-  char *ip;
+  char *ip;  /* IP address under consideration */
 
 #ifdef GCWINNT
   stzcpy(vdatmp, tcpip_var, 200);
@@ -105,11 +114,15 @@ char *tvar_ipaddress(void)
 #endif
 }
 
+/* Return the call count for this line in the low speed group for text
+ * substitution. */
 char *tvar_calls(void)
 {
   return (spr("%d", ctlusr[usrnum].calls_low));
 }
 
+/* Return the average speed for this line in the low speed group for text
+ * substitution. */
 char *tvar_avgbaud(void)
 {
 #ifdef GCWINNT
@@ -123,11 +136,15 @@ char *tvar_avgbaud(void)
 #endif
 }
 
+/* Return the usage time for this line in the low speed group for text
+ * substitution. */
 char *tvar_use(void)
 {
   return (spr("%u", ctlusr[usrnum].minutes_low));
 }
 
+/* Return the average call duration for this line in the low speed group for
+ * text substitution. */
 char *tvar_avgtime(void)
 {
 #ifdef GCWINNT
@@ -141,11 +158,15 @@ char *tvar_avgtime(void)
 #endif
 }
 
+/* Return the call count for this line in the high speed group for text
+ * substitution. */
 char *tvar_calls14(void)
 {
   return (spr("%u", ctlusr[usrnum].calls_high));
 }
 
+/* Return the average speed for this line in the high speed group for text
+ * substitution. */
 char *tvar_avgbaud14(void)
 {
 #ifdef GCWINNT
@@ -159,11 +180,15 @@ char *tvar_avgbaud14(void)
 #endif
 }
 
+/* Return the usage time for this line in the high speed group for text
+ * substitution. */
 char *tvar_use14(void)
 {
   return (spr("%u", ctlusr[usrnum].minutes_high));
 }
 
+/* Return the average call duration for this line in the high speed group for
+ * text substitution. */
 char *tvar_avgtime14(void)
 {
 #ifdef GCWINNT
@@ -177,11 +202,13 @@ char *tvar_avgtime14(void)
 #endif
 }
 
+/* Return the call count for this line for text substitution. */
 char *tvar_callsline(void)
 {
   return (spr("%u", ctlusr[usrnum].calls_high + ctlusr[usrnum].calls_low));
 }
 
+/* Return the average speed for this line for text substitution. */
 char *tvar_avgbaudline(void)
 {
 #ifdef GCWINNT
@@ -197,11 +224,13 @@ char *tvar_avgbaudline(void)
 #endif
 }
 
+/* Return the usage time for this line for text substitution. */
 char *tvar_useline(void)
 {
   return (spr("%u", ctlusr[usrnum].minutes_high + ctlusr[usrnum].minutes_low));
 }
 
+/* Return the average call duration for this line for text substitution. */
 char *tvar_avgtimeline(void)
 {
 #ifdef GCWINNT
@@ -217,6 +246,8 @@ char *tvar_avgtimeline(void)
 #endif
 }
 
+/* Return the call count across all lines in the low speed group for text
+ * substitution. */
 char *tvar_tcalls(void)
 {
   unsigned total;
@@ -227,6 +258,8 @@ char *tvar_tcalls(void)
   return (spr("%u", total));
 }
 
+/* Return the average speed across all lines in the low speed group for text
+ * substitution. */
 char *tvar_tavgbaud(void)
 {
   unsigned long total, calls;
@@ -247,6 +280,8 @@ char *tvar_tavgbaud(void)
 #endif
 }
 
+/* Return the usage time across all lines in the low speed group for text
+ * substitution. */
 char *tvar_tuse(void)
 {
   long total;
@@ -257,6 +292,8 @@ char *tvar_tuse(void)
   return (l2as(total));
 }
 
+/* Return the average call duration across all lines in the low speed group
+ * for text substitution. */
 char *tvar_tavgtime(void)
 {
   unsigned long total, calls;
@@ -276,6 +313,8 @@ char *tvar_tavgtime(void)
 #endif
 }
 
+/* Return the call count across all lines in the high speed group for text
+ * substitution. */
 char *tvar_tcalls14(void)
 {
   unsigned total;
@@ -286,6 +325,8 @@ char *tvar_tcalls14(void)
   return (spr("%u", total));
 }
 
+/* Return the average speed across all lines in the high speed group for text
+ * substitution. */
 char *tvar_tavgbaud14(void)
 {
   unsigned long total, calls;
@@ -306,6 +347,8 @@ char *tvar_tavgbaud14(void)
 #endif
 }
 
+/* Return the usage time across all lines in the high speed group for text
+ * substitution. */
 char *tvar_tuse14(void)
 {
   long total;
@@ -316,6 +359,8 @@ char *tvar_tuse14(void)
   return (l2as(total));
 }
 
+/* Return the average call duration across all lines in the high speed group
+ * for text substitution. */
 char *tvar_tavgtime14(void)
 {
   unsigned long total, calls;
@@ -335,6 +380,7 @@ char *tvar_tavgtime14(void)
 #endif
 }
 
+/* Return the call count across all lines for text substitution. */
 char *tvar_totalcalls(void)
 {
   unsigned long calls;
@@ -350,6 +396,7 @@ char *tvar_totalcalls(void)
 #endif
 }
 
+/* Return the average speed across all lines for text substitution. */
 char *tvar_totalbaud(void)
 {
   unsigned long total, calls;
@@ -370,6 +417,7 @@ char *tvar_totalbaud(void)
 #endif
 }
 
+/* Return the usage time across all lines for text substitution. */
 char *tvar_totaluse(void)
 {
   unsigned long total;
@@ -380,6 +428,7 @@ char *tvar_totaluse(void)
   return (ul2as(total));
 }
 
+/* Return the average call duration across all lines for text substitution. */
 char *tvar_totaltime(void)
 {
   unsigned long total, calls;
@@ -399,16 +448,19 @@ char *tvar_totaltime(void)
 #endif
 }
 
+/* Return the low connection speed for text substitution. */
 char *tvar_lowbaud(void)
 {
   return (spr("%u", ctlusr[usrnum].min_baud));
 }
 
+/* Return the high connection speed for text substitution. */
 char *tvar_highbaud(void)
 {
   return (spr("%u", ctlusr[usrnum].max_baud));
 }
 
+/* Return the lowest recorded speed for text substitution. */
 char *tvar_lowestbaud(void)
 {
   unsigned lowest;
@@ -421,6 +473,7 @@ char *tvar_lowestbaud(void)
   return (spr("%u", lowest));
 }
 
+/* Return the highest recorded speed for text substitution. */
 char *tvar_highestbaud(void)
 {
   unsigned highest;
@@ -432,16 +485,19 @@ char *tvar_highestbaud(void)
   return (spr("%u", highest));
 }
 
+/* Return the channel number for text substitution. */
 char *tvar_channel(void)
 {
   return (spr("%02X", channel[usrnum]));
 }
 
+/* Return the line group type for text substitution. */
 char *tvar_grouptype(void)
 {
   return (usrnum == nterms ? "System Console" : group_names[grtype[grpnum[usrnum]]]);
 }
 
+/* Return the channel status for text substitution. */
 char *tvar_chanstatus(void)
 {
   if (rsmodes[usrnum] == BUSYRS) return ("BUSY-OUT");
@@ -468,6 +524,7 @@ char *tvar_chanstatus(void)
 #endif
 }
 
+/* Return the channel occupancy for text substitution. */
 char *tvar_chaninuse(void)
 {
   int i, count;
@@ -483,61 +540,67 @@ char *tvar_chaninuse(void)
   return (spr("%d", count));
 }
 
+/* Advance rotating text list 1 and return its next entry. */
 char *tvar_cycle1(void)
 {
 #ifdef GCWINNT
-  static int position = 0;
+  static int position = 0;  /* Cursor in the current entry */
 #else
-  static int position;
+  static int position;  /* Cursor in the current entry */
 #endif
 
   return (cycle_text(1, &position));
 }
 
+/* Advance rotating text list 2 and return its next entry. */
 char *tvar_cycle2(void)
 {
 #ifdef GCWINNT
-  static int position = 0;
+  static int position = 0;  /* Cursor in the current entry */
 #else
-  static int position;
+  static int position;  /* Cursor in the current entry */
 #endif
 
   return (cycle_text(2, &position));
 }
 
+/* Advance rotating text list 3 and return its next entry. */
 char *tvar_cycle3(void)
 {
 #ifdef GCWINNT
-  static int position = 0;
+  static int position = 0;  /* Cursor in the current entry */
 #else
-  static int position;
+  static int position;  /* Cursor in the current entry */
 #endif
 
   return (cycle_text(3, &position));
 }
 
+/* Advance rotating text list 4 and return its next entry. */
 char *tvar_cycle4(void)
 {
 #ifdef GCWINNT
-  static int position = 0;
+  static int position = 0;  /* Cursor in the current entry */
 #else
-  static int position;
+  static int position;  /* Cursor in the current entry */
 #endif
 
   return (cycle_text(4, &position));
 }
 
+/* Advance rotating text list 5 and return its next entry. */
 char *tvar_cycle5(void)
 {
 #ifdef GCWINNT
-  static int position = 0;
+  static int position = 0;  /* Cursor in the current entry */
 #else
-  static int position;
+  static int position;  /* Cursor in the current entry */
 #endif
 
   return (cycle_text(5, &position));
 }
 
+/* Return the unread mail count for text substitution. */
 char *tvar_newmails(void)
 {
 #ifdef GCWINNT
@@ -554,6 +617,7 @@ char *tvar_newmails(void)
   return (edit_number(TIMREC->total_mail));
 }
 
+/* Return the mail count for text substitution. */
 char *tvar_totalmails(void)
 {
 #ifdef GCWINNT
@@ -570,6 +634,7 @@ char *tvar_totalmails(void)
   return (edit_number(TIMREC->new_mail));
 }
 
+/* Return the next pipe-delimited entry and advance the cursor. */
 char *cycle_text(int number, int *position) // next part of a "|" separated text
 {
   char *start, *end;
@@ -619,6 +684,7 @@ char *cycle_text(int number, int *position) // next part of a "|" separated text
   return ("");
 }
 
+/* Format the connection speed using the nearest standard rate. */
 char *round_baud(unsigned long baud) // nearest standard speed
 {
   if (baud > 38400L) return ("57600");
@@ -644,6 +710,7 @@ char *round_baud(unsigned long baud) // nearest standard speed
   return ("0");
 }
 
+/* Encode the editor's time ranges in the access schedule. */
 void pack_hours(char *hours, char *text)
 {
   *hours = text[1];
@@ -672,6 +739,7 @@ void pack_hours(char *hours, char *text)
   hours[23] = text[52];
 }
 
+/* Expand an access schedule into editable time ranges. */
 void unpack_hours(char *hours, char *text)
 {
 #ifdef GCWINNT
@@ -706,6 +774,7 @@ void unpack_hours(char *hours, char *text)
   text[52] = hours[23];
 }
 
+/* Open the main editor. */
 void edit_main(void)
 {
   fsdroom(CNF17, main_spec, 1);
@@ -722,6 +791,7 @@ void edit_main(void)
   fsdego(verify_main, save_main);
 }
 
+/* Validate a field in the main editor. */
 int verify_main(int fldno, char *answer)
 {
   char *p;
@@ -799,8 +869,10 @@ int verify_main(int fldno, char *answer)
 }
 
 #ifdef GCWINNT
+/* Finish the main editor and apply changes if requested. */
 void save_main(SHORT save)
 #else
+/* Finish the main editor and apply changes if requested. */
 void save_main(int save)
 #endif
 {
@@ -839,6 +911,7 @@ void save_main(int save)
   main_prompt();
 }
 
+/* Open the commands editor. */
 void edit_commands(void)
 {
   fsdroom(CNFD4, commands_spec, 1);
@@ -852,6 +925,7 @@ void edit_commands(void)
   fsdego(verify_command, save_commands);
 }
 
+/* Validate a field in the command editor. */
 int verify_command(int fldno, char *answer)
 {
   strupr(answer);
@@ -859,8 +933,10 @@ int verify_command(int fldno, char *answer)
 }
 
 #ifdef GCWINNT
+/* Finish the commands editor and apply changes if requested. */
 void save_commands(SHORT save)
 #else
+/* Finish the commands editor and apply changes if requested. */
 void save_commands(int save)
 #endif
 {
@@ -895,6 +971,7 @@ void save_commands(int save)
   main_prompt();
 }
 
+/* Open the newuser editor. */
 void edit_newuser(void)
 {
   fsdroom(CNF21, newuser_spec, 1);
@@ -914,10 +991,11 @@ void edit_newuser(void)
   fsdego(verify_newuser, save_newuser);
 }
 
+/* Validate a field in the newuser editor. */
 int verify_newuser(int fldno, char *answer)
 {
   char *p;
-  struct usracc *account;
+  struct usracc *account;  /* Account being checked */
 
   account = (struct usracc *)vdatmp;
   strupr(answer);
@@ -958,8 +1036,10 @@ int verify_newuser(int fldno, char *answer)
 }
 
 #ifdef GCWINNT
+/* Finish the newuser editor and apply changes if requested. */
 void save_newuser(SHORT save)
 #else
+/* Finish the newuser editor and apply changes if requested. */
 void save_newuser(int save)
 #endif
 {
@@ -1002,6 +1082,7 @@ void save_newuser(int save)
   main_prompt();
 }
 
+/* Open the line editor. */
 void edit_line(int add)
 {
 #ifdef GCWINNT
@@ -1044,6 +1125,7 @@ void edit_line(int add)
   cncall();
 }
 
+/* Validate a field in the line editor. */
 int verify_line(int fldno, char *answer)
 {
   char *start, *p;
@@ -1147,8 +1229,10 @@ int verify_line(int fldno, char *answer)
 }
 
 #ifdef GCWINNT
+/* Finish the line editor and apply changes if requested. */
 void save_line(SHORT save)
 #else
+/* Finish the line editor and apply changes if requested. */
 void save_line(int save)
 #endif
 {
@@ -1201,15 +1285,16 @@ void save_line(int save)
   main_prompt();
 }
 
+/* Open the class editor. */
 void edit_class(int add)
 {
-  char sun[54];
-  char mon[54];
-  char tue[54];
-  char wed[54];
-  char thu[54];
-  char fri[54];
-  char sat[54];
+  char sun[54];  /* Access schedule for Sunday */
+  char mon[54];  /* Access schedule for Monday */
+  char tue[54];  /* Access schedule for Tuesday */
+  char wed[54];  /* Access schedule for Wednesday */
+  char thu[54];  /* Access schedule for Thursday */
+  char fri[54];  /* Access schedule for Friday */
+  char sat[54];  /* Access schedule for Saturday */
 
 #ifdef GCWINNT
   memset(ctlbt->data, 0, sizeof(struct class_rec));
@@ -1255,6 +1340,7 @@ void edit_class(int add)
   cncall();
 }
 
+/* Validate a field in the class editor. */
 int verify_class(int fldno, char *answer)
 {
   if (fldno >= 6 && fldno <= 12) fix_hours(answer);
@@ -1282,12 +1368,14 @@ int verify_class(int fldno, char *answer)
 }
 
 #ifdef GCWINNT
+/* Finish the class editor and apply changes if requested. */
 void save_class(SHORT save)
 #else
+/* Finish the class editor and apply changes if requested. */
 void save_class(int save)
 #endif
 {
-  char hours[54];
+  char hours[54];  /* Schedule of permitted hours */
 
   setmbk(ctlmb);
 #ifdef GCWINNT
@@ -1343,6 +1431,7 @@ void save_class(int save)
   main_prompt();
 }
 
+/* Open the rodent editor. */
 void edit_rodent(void)
 {
   fsdroom(CNF43, rodent_spec, 1);
@@ -1361,6 +1450,7 @@ void edit_rodent(void)
   fsdego(verify_rodent, save_rodent);
 }
 
+/* Validate a field in the rodent editor. */
 int verify_rodent(int fldno, char *answer)
 {
   int i;
@@ -1379,8 +1469,10 @@ int verify_rodent(int fldno, char *answer)
 }
 
 #ifdef GCWINNT
+/* Finish the rodent editor and apply changes if requested. */
 void save_rodent(SHORT save)
 #else
+/* Finish the rodent editor and apply changes if requested. */
 void save_rodent(int save)
 #endif
 {
@@ -1426,6 +1518,7 @@ void save_rodent(int save)
   main_prompt();
 }
 
+/* Open the ip editor. */
 void edit_ip(int add)
 {
 #ifdef GCWINNT
@@ -1473,6 +1566,7 @@ void edit_ip(int add)
   cncall();
 }
 
+/* Validate a field in the ip editor. */
 int verify_ip(int fldno, char *answer)
 {
   char *start, *p;
@@ -1597,8 +1691,10 @@ int verify_ip(int fldno, char *answer)
 }
 
 #ifdef GCWINNT
+/* Finish the ip editor and apply changes if requested. */
 void save_ip(SHORT save)
 #else
+/* Finish the ip editor and apply changes if requested. */
 void save_ip(int save)
 #endif
 {
@@ -1649,15 +1745,16 @@ void save_ip(int save)
   main_prompt();
 }
 
+/* Open the key editor. */
 void edit_key(int add)
 {
-  char sun[54];
-  char mon[54];
-  char tue[54];
-  char wed[54];
-  char thu[54];
-  char fri[54];
-  char sat[54];
+  char sun[54];  /* Access schedule for Sunday */
+  char mon[54];  /* Access schedule for Monday */
+  char tue[54];  /* Access schedule for Tuesday */
+  char wed[54];  /* Access schedule for Wednesday */
+  char thu[54];  /* Access schedule for Thursday */
+  char fri[54];  /* Access schedule for Friday */
+  char sat[54];  /* Access schedule for Saturday */
 
 #ifdef GCWINNT
   memset(ctlbt->data, 0, sizeof(struct key_rec));
@@ -1703,6 +1800,7 @@ void edit_key(int add)
   cncall();
 }
 
+/* Validate a field in the key editor. */
 int verify_key(int fldno, char *answer)
 {
   if (fldno >= 6 && fldno <= 12) {
@@ -1729,12 +1827,14 @@ int verify_key(int fldno, char *answer)
 }
 
 #ifdef GCWINNT
+/* Finish the key editor and apply changes if requested. */
 void save_key(SHORT save)
 #else
+/* Finish the key editor and apply changes if requested. */
 void save_key(int save)
 #endif
 {
-  char hours[54];
+  char hours[54];  /* Schedule of permitted hours */
 
   setmbk(ctlmb);
 #ifdef GCWINNT
@@ -1790,15 +1890,16 @@ void save_key(int save)
   main_prompt();
 }
 
+/* Open the grant editor. */
 void edit_grant(int add)
 {
-  char sun[54];
-  char mon[54];
-  char tue[54];
-  char wed[54];
-  char thu[54];
-  char fri[54];
-  char sat[54];
+  char sun[54];  /* Access schedule for Sunday */
+  char mon[54];  /* Access schedule for Monday */
+  char tue[54];  /* Access schedule for Tuesday */
+  char wed[54];  /* Access schedule for Wednesday */
+  char thu[54];  /* Access schedule for Thursday */
+  char fri[54];  /* Access schedule for Friday */
+  char sat[54];  /* Access schedule for Saturday */
 
 #ifdef GCWINNT
   memset(ctlbt->data, 0, sizeof(struct grant_rec));
@@ -1844,6 +1945,7 @@ void edit_grant(int add)
   cncall();
 }
 
+/* Validate a field in the grant editor. */
 int verify_grant(int fldno, char *answer)
 {
   if (fldno >= 7 && fldno <= 13) fix_hours(answer);
@@ -1877,12 +1979,14 @@ int verify_grant(int fldno, char *answer)
 }
 
 #ifdef GCWINNT
+/* Finish the grant editor and apply changes if requested. */
 void save_grant(SHORT save)
 #else
+/* Finish the grant editor and apply changes if requested. */
 void save_grant(int save)
 #endif
 {
-  char hours[54];
+  char hours[54];  /* Schedule of permitted hours */
 
   setmbk(ctlmb);
 #ifdef GCWINNT
@@ -1939,6 +2043,7 @@ void save_grant(int save)
   main_prompt();
 }
 
+/* Open the lock editor. */
 void edit_lock(int add)
 {
 #ifdef GCWINNT
@@ -1982,9 +2087,10 @@ void edit_lock(int add)
   cncall();
 }
 
+/* Validate a field in the lock editor. */
 int verify_lock(int fldno, char *answer)
 {
-  char *userid;
+  char *userid;  /* Account identifier */
 
   userid = vdatmp;
   switch (fldno) {
@@ -2040,8 +2146,10 @@ int verify_lock(int fldno, char *answer)
 }
 
 #ifdef GCWINNT
+/* Finish the lock editor and apply changes if requested. */
 void save_lock(SHORT save)
 #else
+/* Finish the lock editor and apply changes if requested. */
 void save_lock(int save)
 #endif
 {
@@ -2090,8 +2198,10 @@ void save_lock(int save)
 }
 
 #ifdef GCWINNT
+/* Finish the lock reason editor and apply changes if requested. */
 SHORT save_lock_reason(SHORT quit)
 #else
+/* Finish the lock reason editor and apply changes if requested. */
 int save_lock_reason(int quit)
 #endif
 {
@@ -2122,6 +2232,7 @@ int save_lock_reason(int quit)
   return (1);
 }
 
+/* Open the words editor. */
 void edit_words(void)
 {
   fsdroom(CNF80, words_spec, 1);
@@ -2139,8 +2250,10 @@ void edit_words(void)
 }
 
 #ifdef GCWINNT
+/* Finish the words editor and apply changes if requested. */
 void save_words(SHORT save)
 #else
+/* Finish the words editor and apply changes if requested. */
 void save_words(int save)
 #endif
 {
@@ -2180,6 +2293,7 @@ void save_words(int save)
   main_prompt();
 }
 
+/* Open the spy editor. */
 void edit_spy(void)
 {
   fsdroom(CNF90, spy_spec, 1);
@@ -2199,6 +2313,7 @@ void edit_spy(void)
   fsdego(verify_spy, save_spy);
 }
 
+/* Validate a field in the spy editor. */
 int verify_spy(int fldno, char *answer)
 {
   char *record;
@@ -2227,13 +2342,15 @@ int verify_spy(int fldno, char *answer)
 }
 
 #ifdef GCWINNT
+/* Finish the spy editor and apply changes if requested. */
 void save_spy(SHORT save)
 #else
+/* Finish the spy editor and apply changes if requested. */
 void save_spy(int save)
 #endif
 {
   int i;
-  char *userid;
+  char *userid;  /* Account identifier */
 
   setmbk(ctlmb);
   if (fsdscb->chgcnt == 0 || save == 0) prfmsg(NOCHANG);
@@ -2267,6 +2384,7 @@ void save_spy(int save)
   main_prompt();
 }
 
+/* Prepare the access hours field for the editor. */
 void fix_hours(char *text)
 {
   int len, i;
@@ -2309,6 +2427,7 @@ void fix_hours(char *text)
   text[53] = 0;
 }
 
+/* Open the pseudo editor. */
 void edit_pseudo(void)
 {
   fsdroom(CNFC4, pseudo_spec, 1);
@@ -2320,6 +2439,7 @@ void edit_pseudo(void)
   fsdego(verify_pseudo, save_pseudo);
 }
 
+/* Validate a field in the pseudo editor. */
 int verify_pseudo(int fldno, char *answer)
 {
   char *p;
@@ -2369,8 +2489,10 @@ int verify_pseudo(int fldno, char *answer)
 }
 
 #ifdef GCWINNT
+/* Finish the pseudo editor and apply changes if requested. */
 void save_pseudo(SHORT save)
 #else
+/* Finish the pseudo editor and apply changes if requested. */
 void save_pseudo(int save)
 #endif
 {
@@ -2399,6 +2521,7 @@ void save_pseudo(int save)
   main_prompt();
 }
 
+/* Open the guest editor. */
 void edit_guest(void)
 {
   fsdroom(CNFE0, guest_spec, 1);
@@ -2408,6 +2531,7 @@ void edit_guest(void)
   fsdego(verify_guest, save_guest);
 }
 
+/* Validate a field in the guest editor. */
 int verify_guest(int fldno, char *answer)
 {
   char *p;
@@ -2427,8 +2551,10 @@ int verify_guest(int fldno, char *answer)
 }
 
 #ifdef GCWINNT
+/* Finish the guest editor and apply changes if requested. */
 void save_guest(SHORT save)
 #else
+/* Finish the guest editor and apply changes if requested. */
 void save_guest(int save)
 #endif
 {
@@ -2450,8 +2576,10 @@ void save_guest(int save)
 }
 
 #ifdef GCWINNT
+/* Finish the note editor and apply changes if requested. */
 SHORT save_note(SHORT quit)
 #else
+/* Finish the note editor and apply changes if requested. */
 int save_note(int quit)
 #endif
 {

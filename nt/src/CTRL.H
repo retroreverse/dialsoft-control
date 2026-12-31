@@ -12,262 +12,262 @@
 #include "dialctrl.h"
 
 struct config_rec {
-  char userid[30];
-  char module_name[25];
-  SHORT demo_start;
-  SHORT demo_last;
-  SHORT demo_days;
-  char actcod[8];
-  SHORT options;
-  char master_key[16];
-  long newuser;
-  char min_age;
-  char max_age;
-  char newuser_punish;
-  char bad_words[467];
-  char bad_phones[467];
-  char forward_to[5][30];
-  char page_limit;
-  char page_punish;
-  char class_cmd[16];
-  char class_free_key[16];
-  char line_free_key[16];
-  char idle_free_key[16];
-  char invisible_key[16];
-  char max_logons;
-  char bump_minutes;
-  char idle_cmd[16];
-  char idle_key[16];
-  long rodent;
-  char spy_users[30][30];
-  char baud_cmd[16];
-  char baud_key[16];
-  char class_key[16];
-  char email_fields[20];
-  char dup_fields[30];
-  char baud2_cmd[16];
-  char baud2_key[16];
-  SHORT lockout_len;
-  SHORT input_limit;
-  char input_punish;
-  char enter_limit;
-  char sex_key[9];
-  char ansi_key[9];
-  char age_key[9];
-  char spare_key[9];
-  char tele_module[25];
-  char spare_word[2];
-  SHORT lock_minutes;
-  char protect_key[16];
-  char ad_file[13];
-  char ip_key[9];
-  char guest_keys[77];
-  char guest_keys2[77];
-  char time_cmd[16];
-  char time_key[16];
-  SHORT bump_type;
-  char mail_cmd[16];
-  char mail_key[16];
-  SHORT ip_field;
-  SHORT bad_pswd_max;
-  SHORT pswd_lock_len;
-  char month_cmd[16];
-  char month_key[16];
-  char not_key[9];
-  char tcreds_key[9];
-  char pcreds_key[9];
-  char fcreds_key[9];
-  char anti_key[9];
-  char line_cmd[16];
-  char line_key[16];
+  char userid[30];  /* Account identifier */
+  char module_name[25];  /* Host module identifier */
+  SHORT demo_start;  /* Date the evaluation period began */
+  SHORT demo_last;  /* Last date recorded during evaluation */
+  SHORT demo_days;  /* Days recorded for the evaluation period */
+  char actcod[8];  /* Module activation field */
+  SHORT options;  /* Enabled configuration options */
+  char master_key[16];  /* Key granting administrative access */
+  long newuser;  /* Signup policy flags */
+  char min_age;  /* Lower age limit at signup */
+  char max_age;  /* Upper age limit at signup */
+  char newuser_punish;  /* Action for a failed signup check */
+  char bad_words[467];  /* Terms rejected during validation */
+  char bad_phones[467];  /* Phone entries rejected during validation */
+  char forward_to[5][30];  /* Accounts receiving forwarded notices */
+  char page_limit;  /* Maximum pages allowed */
+  char page_punish;  /* Action after exceeding the page limit */
+  char class_cmd[16];  /* Command word for class */
+  char class_free_key[16];  /* Key exempting callers from class checks */
+  char line_free_key[16];  /* Key exempting callers from line checks */
+  char idle_free_key[16];  /* Key exempting callers from idle checks */
+  char invisible_key[16];  /* Access key for invisible */
+  char max_logons;  /* Limit on simultaneous logins */
+  char bump_minutes;  /* Time threshold for displacing a caller */
+  char idle_cmd[16];  /* Command word for idle */
+  char idle_key[16];  /* Access key for idle */
+  long rodent;  /* Abuse prevention flags */
+  char spy_users[30][30];  /* Accounts selected for session logging */
+  char baud_cmd[16];  /* Command word for baud */
+  char baud_key[16];  /* Access key for baud */
+  char class_key[16];  /* Access key for class */
+  char email_fields[20];  /* Fields checked for an email address */
+  char dup_fields[30];  /* Account fields checked for duplicates */
+  char baud2_cmd[16];  /* Command word for baud2 */
+  char baud2_key[16];  /* Access key for baud2 */
+  SHORT lockout_len;  /* Duration of a lockout */
+  SHORT input_limit;  /* Maximum permitted input */
+  char input_punish;  /* Action after exceeding the input limit */
+  char enter_limit;  /* Limit on repeated input */
+  char sex_key[9];  /* Access key for sex */
+  char ansi_key[9];  /* Access key for ansi */
+  char age_key[9];  /* Access key for age */
+  char spare_key[9];  /* Access key for spare */
+  char tele_module[25];  /* Teleconference module name */
+  char spare_word[2];  /* Reserved record bytes */
+  SHORT lock_minutes;  /* Length of the lock in minutes */
+  char protect_key[16];  /* Access key for protect */
+  char ad_file[13];  /* Advertisement file to display */
+  char ip_key[9];  /* Access key for ip */
+  char guest_keys[77];  /* Keys available to guest users */
+  char guest_keys2[77];  /* Additional guest access keys */
+  char time_cmd[16];  /* Command word for time */
+  char time_key[16];  /* Access key for time */
+  SHORT bump_type;  /* Selects per-call or daily time accounting */
+  char mail_cmd[16];  /* Command word for mail */
+  char mail_key[16];  /* Access key for mail */
+  SHORT ip_field;  /* Account field used for the IP address */
+  SHORT bad_pswd_max;  /* Failed password limit */
+  SHORT pswd_lock_len;  /* Lock duration after failed passwords */
+  char month_cmd[16];  /* Command word for month */
+  char month_key[16];  /* Access key for month */
+  char not_key[9];  /* Prefix for a negated key test */
+  char tcreds_key[9];  /* Access key for tcreds */
+  char pcreds_key[9];  /* Access key for pcreds */
+  char fcreds_key[9];  /* Access key for fcreds */
+  char anti_key[9];  /* Prefix for a key with an ANTI override */
+  char line_cmd[16];  /* Command word for line */
+  char line_key[16];  /* Access key for the line */
   int global_max_ip;
   char exclude_ip[10][16];
-  char callerid_cmd[16];
-  char callerid_key[16];
-  char spare[1136];
+  char callerid_cmd[16];  /* Command word for callerid */
+  char callerid_key[16];  /* Access key for callerid */
+  char spare[1136];  /* Reserved record space */
 };
 
 struct class_rec {
-  char key[2];
-  char name[30];
-  char desc[61];
-  char hours[7][24];
-  SHORT locked_limit;
-  SHORT unlocked_limit;
-  SHORT full_limit;
-  SHORT flags;
-  USHORT create_date;
-  USHORT create_time;
-  USHORT change_date;
-  USHORT change_time;
-  char spare[723];
+  char key[2];  /* Record type prefix for database lookups */
+  char name[30];  /* Lookup name for the class record */
+  char desc[61];  /* Description shown in the editor */
+  char hours[7][24];  /* Schedule of permitted hours */
+  SHORT locked_limit;  /* Limit for locked lines */
+  SHORT unlocked_limit;  /* Limit for unlocked lines */
+  SHORT full_limit;  /* Limit when the system is full */
+  SHORT flags;  /* Option and status bits */
+  USHORT create_date;  /* Date the record was created */
+  USHORT create_time;  /* Time the record was created */
+  USHORT change_date;  /* Date of the last edit */
+  USHORT change_time;  /* Time of the last edit */
+  char spare[723];  /* Reserved record space */
 };
 
 struct line_rec {
-  char key[2];
-  char name[30];
-  char desc[61];
-  char channels[77];
-  char accept_keys[77];
-  char reject_keys[77];
-  char give_keys[3][16];
-  SHORT flags;
-  USHORT min_baud;
-  SHORT idle_limit;
-  SHORT max_time;
-  SHORT min_time;
-  char hours[7][24];
-  USHORT create_date;
-  USHORT create_time;
-  USHORT change_date;
-  USHORT change_time;
-  USHORT credit_rate;
-  USHORT full_percent;
-  char spare[438];
+  char key[2];  /* Record type prefix for database lookups */
+  char name[30];  /* Lookup name for the line record */
+  char desc[61];  /* Description shown in the editor */
+  char channels[77];  /* Channels covered by the rule */
+  char accept_keys[77];  /* Keys permitting access */
+  char reject_keys[77];  /* Keys denying access */
+  char give_keys[3][16];  /* Keys assigned by the grant */
+  SHORT flags;  /* Option and status bits */
+  USHORT min_baud;  /* Minimum connection speed */
+  SHORT idle_limit;  /* Inactivity threshold */
+  SHORT max_time;  /* Upper session time limit */
+  SHORT min_time;  /* Minimum session allowance */
+  char hours[7][24];  /* Schedule of permitted hours */
+  USHORT create_date;  /* Date the record was created */
+  USHORT create_time;  /* Time the record was created */
+  USHORT change_date;  /* Date of the last edit */
+  USHORT change_time;  /* Time of the last edit */
+  USHORT credit_rate;  /* Credit adjustment for the session */
+  USHORT full_percent;  /* Occupancy threshold for a full system */
+  char spare[438];  /* Reserved record space */
 };
 
 struct ip_rec {
-  char key[2];
-  char ip_class[30];
-  char ip[16];
-  char name[31];
-  char domain[31];
-  char scope[61];
-  char start_class[16];
-  char give_class[16];
-  char perm_class[16];
-  char ignore_key[16];
-  char keys[3][16];
-  long free_credits;
-  long paid_credits;
-  SHORT flags;
-  long accepted;
-  long denied;
-  USHORT create_date;
-  USHORT create_time;
-  USHORT change_date;
-  USHORT change_time;
+  char key[2];  /* Record type prefix for database lookups */
+  char ip_class[30];  /* Class associated with an IP rule */
+  char ip[16];  /* IP address under consideration */
+  char name[31];  /* Lookup name for the ip record */
+  char domain[31];  /* Host domain for matching */
+  char scope[61];  /* Range of entries covered by the rule */
+  char start_class[16];  /* Initial account class */
+  char give_class[16];  /* Class assigned by the grant */
+  char perm_class[16];  /* Permanent account class */
+  char ignore_key[16];  /* Access key for ignore */
+  char keys[3][16];  /* Access keys for this entry */
+  long free_credits;  /* Balance of free credits */
+  long paid_credits;  /* Balance of paid credits */
+  SHORT flags;  /* Option and status bits */
+  long accepted;  /* Connections accepted */
+  long denied;  /* Connections denied */
+  USHORT create_date;  /* Date the record was created */
+  USHORT create_time;  /* Time the record was created */
+  USHORT change_date;  /* Date of the last edit */
+  USHORT change_time;  /* Time of the last edit */
   char max_callers;
-  char spare[690];
+  char spare[690];  /* Reserved record space */
 };
 
 struct key_rec {
-  char key[2];
-  char name[30];
-  char desc[61];
-  char hours[7][24];
-  SHORT flags;
-  SHORT priority;
-  USHORT create_date;
-  USHORT create_time;
-  USHORT change_date;
-  USHORT change_time;
-  SHORT radius_minutes;
-  SHORT credit_rate;
-  char spare[723];
+  char key[2];  /* Record type prefix for database lookups */
+  char name[30];  /* Lookup name for the key record */
+  char desc[61];  /* Description shown in the editor */
+  char hours[7][24];  /* Schedule of permitted hours */
+  SHORT flags;  /* Option and status bits */
+  SHORT priority;  /* Priority assigned to the caller */
+  USHORT create_date;  /* Date the record was created */
+  USHORT create_time;  /* Time the record was created */
+  USHORT change_date;  /* Date of the last edit */
+  USHORT change_time;  /* Time of the last edit */
+  SHORT radius_minutes;  /* RADIUS session allowance in minutes */
+  SHORT credit_rate;  /* Credit adjustment for the session */
+  char spare[723];  /* Reserved record space */
 };
 
 struct grant_rec {
-  char key[2];
-  char name[30];
-  char desc[61];
-  SHORT flags;
-  char class_name[16];
-  char keys[3][16];
-  char hours[7][24];
-  USHORT create_date;
-  USHORT create_time;
-  USHORT change_date;
-  USHORT change_time;
-  char spare[665];
+  char key[2];  /* Record type prefix for database lookups */
+  char name[30];  /* Lookup name for the grant record */
+  char desc[61];  /* Description shown in the editor */
+  SHORT flags;  /* Option and status bits */
+  char class_name[16];  /* Account class selected by the rule */
+  char keys[3][16];  /* Access keys for this entry */
+  char hours[7][24];  /* Schedule of permitted hours */
+  USHORT create_date;  /* Date the record was created */
+  USHORT create_time;  /* Time the record was created */
+  USHORT change_date;  /* Date of the last edit */
+  USHORT change_time;  /* Time of the last edit */
+  char spare[665];  /* Reserved record space */
 };
 
 struct lock_rec {
-  char key[2];
-  char userid[30];
-  SHORT flags;
-  USHORT expire_date;
-  USHORT expire_time;
-  USHORT create_date;
-  USHORT create_time;
-  USHORT change_date;
-  USHORT change_time;
-  char reason[801];
-  char spare[153];
+  char key[2];  /* Record type prefix for database lookups */
+  char userid[30];  /* Account identifier */
+  SHORT flags;  /* Option and status bits */
+  USHORT expire_date;  /* Date the entry expires */
+  USHORT expire_time;  /* Time the entry expires */
+  USHORT create_date;  /* Date the record was created */
+  USHORT create_time;  /* Time the record was created */
+  USHORT change_date;  /* Date of the last edit */
+  USHORT change_time;  /* Time of the last edit */
+  char reason[801];  /* Explanation for the lock */
+  char spare[153];  /* Reserved record space */
 };
 
 struct note_rec {
-  char key[2];
-  char name[30];
-  SHORT flags;
-  USHORT create_date;
-  USHORT create_time;
-  USHORT change_date;
-  USHORT change_time;
-  char text[881];
-  char spare[77];
+  char key[2];  /* Record type prefix for database lookups */
+  char name[30];  /* Lookup name for the note record */
+  SHORT flags;  /* Option and status bits */
+  USHORT create_date;  /* Date the record was created */
+  USHORT create_time;  /* Time the record was created */
+  USHORT change_date;  /* Date of the last edit */
+  USHORT change_time;  /* Time of the last edit */
+  char text[881];  /* Text stored with the record */
+  char spare[77];  /* Reserved record space */
 };
 
 struct time_rec {
-  char key[2];
-  char userid[30];
-  SHORT flags;
-  SHORT minutes[366];
-  long new_mail;
-  long total_mail;
-  USHORT start_date;
-  SHORT bad_passwords;
-  char spare[212];
+  char key[2];  /* Record type prefix for database lookups */
+  char userid[30];  /* Account identifier */
+  SHORT flags;  /* Option and status bits */
+  SHORT minutes[366];  /* Minutes online for each day of the year */
+  long new_mail;  /* Unread messages */
+  long total_mail;  /* Total messages */
+  USHORT start_date;  /* Date the entry takes effect */
+  SHORT bad_passwords;  /* Failed password attempts */
+  char spare[212];  /* Reserved record space */
 };
 
 struct ctl_user {
-  char state;
-  long flags;
-  SHORT priority;
-  SHORT bump_score;
-  SHORT idle_secs;
-  SHORT page_count;
-  SHORT input_count;
-  SHORT line_rate;
-  SHORT key_rate;
-  SHORT message;
-  SHORT target;
-  char line_key[20];
-  FILE *log;
-  unsigned long baud_low;
-  unsigned long baud_high;
-  USHORT calls_low;
-  USHORT calls_high;
-  USHORT minutes_low;
-  USHORT minutes_high;
-  USHORT max_baud;
-  USHORT min_baud;
-  long position;
+  char state;  /* Current processing state */
+  long flags;  /* Option and status bits */
+  SHORT priority;  /* Priority assigned to the caller */
+  SHORT bump_score;  /* Ranking used to choose a caller to disconnect */
+  SHORT idle_secs;  /* Elapsed time without input in seconds */
+  SHORT page_count;  /* Pages counted against the limit */
+  SHORT input_count;  /* Input counted against the limit */
+  SHORT line_rate;  /* Line contribution to the credit rate */
+  SHORT key_rate;  /* Key contribution to the credit rate */
+  SHORT message;  /* Message number for the current action */
+  SHORT target;  /* Target of the current action */
+  char line_key[20];  /* Access key for the line */
+  FILE *log;  /* Open log stream */
+  unsigned long baud_low;  /* Sum of speeds for lower speed calls */
+  unsigned long baud_high;  /* Sum of speeds for higher speed calls */
+  USHORT calls_low;  /* Calls in the lower speed group */
+  USHORT calls_high;  /* Calls in the higher speed group */
+  USHORT minutes_low;  /* Minutes accumulated by lower speed calls */
+  USHORT minutes_high;  /* Minutes accumulated by higher speed calls */
+  USHORT max_baud;  /* Highest connection speed */
+  USHORT min_baud;  /* Minimum connection speed */
+  long position;  /* Saved position for this line */
 };
 
 struct ctl_status {
-  SHORT state;
-  SHORT rejected;
-  SHORT turned_away;
-  SHORT tcpip;
-  SHORT controlled;
-  SHORT signups;
-  SHORT tries;
-  SHORT yearday;
-  SHORT radius;
-  SHORT in_use;
-  SHORT lines;
-  char spare[18];
+  SHORT state;  /* Current processing state */
+  SHORT rejected;  /* Rejected connection count */
+  SHORT turned_away;  /* Connections denied */
+  SHORT tcpip;  /* TCP/IP connection state */
+  SHORT controlled;  /* Number of lines managed by CONTROL */
+  SHORT signups;  /* New accounts created */
+  SHORT tries;  /* Attempts recorded so far */
+  SHORT yearday;  /* Day index within the year */
+  SHORT radius;  /* RADIUS allowance in minutes */
+  SHORT in_use;  /* Matching lines currently occupied */
+  SHORT lines;  /* Number of lines matching the selection */
+  char spare[18];  /* Reserved record space */
 };
 
 struct ctl_vda {
-  int parent;
-  long position;
-  char key[256];
-  char text[256];
-  FILE *fp;
+  int parent;  /* Parent entry */
+  long position;  /* Saved position for this line */
+  char key[256];  /* Access key being checked */
+  char text[256];  /* Text stored with the record */
+  FILE *fp;  /* Open file stream */
   struct usracc acct;
-  char answers[4096];
+  char answers[4096];  /* Field values returned by the editor */
 };
 
 #define CLASS                   ((struct class_rec *)ctrlbt->data)
@@ -545,11 +545,11 @@ int excluded_ip(char *address);
 extern char miscfmt[], miscfsp[], cfmt[], cfsp[], globalfmt[], globalfsp[], newfmt[], newfsp[], linefmt[], linefsp[], classfmt[], classfsp[], rodentfmt[], rodentfsp[], tcpipfmt[], tcpipfsp[], keyfmt[], keyfsp[], grantfmt[], grantfsp[], lockfmt[], lockfsp[], killfmt[], killfsp[], logfmt[], logfsp[], pseudofmt[], pseudofsp[], radiusfmt[], radiusfsp[];
 extern char *npuns[], *ppuns[], *priorities[], *grouptypes[],
     *bumptypes[], *ipfields[];
-extern char g_buffer1[];
-extern DFAFILE *ctrlbt;
-extern HMCVFILE ctrlmb;
-extern char tcpipvar[];
-extern struct ctl_status ctrlints;
-extern long DialCTRL;
-extern struct config_rec config;
-extern struct ctl_user *ctrllst;
+extern char g_buffer1[];  /* Shared text workspace */
+extern DFAFILE *ctrlbt;  /* DFA handle for CONTROL records */
+extern HMCVFILE ctrlmb;  /* CONTROL message catalog */
+extern char tcpipvar[];  /* Text variable for the caller's IP address */
+extern struct ctl_status ctrlints;  /* Shared CONTROL runtime state */
+extern long DialCTRL;  /* Module option bits */
+extern struct config_rec config;  /* Module configuration in memory */
+extern struct ctl_user *ctrllst;  /* CONTROL state indexed by channel */

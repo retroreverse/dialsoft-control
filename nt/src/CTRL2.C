@@ -18,9 +18,10 @@ char dots[54] =
 /* Text variables                                                           */
 /****************************************************************************/
 
+/* Calculate occupancy as a percentage of controlled lines. */
 SHORT fullperc(void) // percentage of controlled lines in use
 {
-  SHORT busy;
+  SHORT busy;  /* Number of occupied controlled lines */
 
   busy = 0;
   for (othusn = 0; othusn < nterms; othusn++)
@@ -28,6 +29,7 @@ SHORT fullperc(void) // percentage of controlled lines in use
   return (ctrlints.controlled != 0 ? busy * 100 / ctrlints.controlled : 0);
 }
 
+/* Format the caller's idle time for text substitution. */
 char *tvar_idletime(void)
 {
   int hours, minutes, seconds;
@@ -42,15 +44,17 @@ char *tvar_idletime(void)
   return (spr("%d", seconds));
 }
 
+/* Return the line priority for text substitution. */
 char *tvar_priority(void)
 {
   if (ctrllst[usrnum].priority < 0 || ctrllst[usrnum].priority > 4) ctrllst[usrnum].priority = 0;
   return (priorities[ctrllst[usrnum].priority]);
 }
 
+/* Return the connecting host name for text substitution. */
 char *tvar_fromhost(void)
 {
-  int host;
+  int host;  /* Host selected for the connection */
 
   IPREC->name[0] = '\0';
   dfaSetBlk(ctrlbt);
@@ -60,24 +64,28 @@ char *tvar_fromhost(void)
   return (IPREC->name);
 }
 
+/* Format the percentage of controlled lines in use. */
 char *tvar_fullperc(void)
 {
   return (spr("%d", fullperc()));
 }
 
+/* Return the bump score for text substitution. */
 char *tvar_kill(void)
 {
   return (l2as((long)ctrllst[usrnum].bump_score));
 }
 
+/* Return the combined line and key credit rate for text substitution. */
 char *tvar_creditrate(void)
 {
   return (l2as((long)ctrllst[usrnum].line_rate + (long)ctrllst[usrnum].key_rate));
 }
 
+/* Return the caller's IP address for text substitution. */
 char *tvar_ipaddr(void)
 {
-  char *ip;
+  char *ip;  /* IP address under consideration */
 
   stzcpy(&vdatmp[vdasiz - 300], tcpipvar, 200); // the end of the buffer, which a caller may be filling
   ip = spr("%s", xlttxv(&vdatmp[vdasiz - 300], 200));
@@ -85,11 +93,15 @@ char *tvar_ipaddr(void)
   return (ip);
 }
 
+/* Return the call count for this line in the low speed group for text
+ * substitution. */
 char *tvar_calls(void)
 {
   return (spr("%d", ctrllst[usrnum].calls_low));
 }
 
+/* Return the average speed for this line in the low speed group for text
+ * substitution. */
 char *tvar_avgbaud(void)
 {
   if (ctrllst[usrnum].calls_low != 0)
@@ -97,11 +109,15 @@ char *tvar_avgbaud(void)
   return ("0");
 }
 
+/* Return the usage time for this line in the low speed group for text
+ * substitution. */
 char *tvar_use(void)
 {
   return (spr("%u", ctrllst[usrnum].minutes_low));
 }
 
+/* Return the average call duration for this line in the low speed group for
+ * text substitution. */
 char *tvar_avgtime(void)
 {
   if (ctrllst[usrnum].calls_low != 0)
@@ -109,11 +125,15 @@ char *tvar_avgtime(void)
   return ("0");
 }
 
+/* Return the call count for this line in the high speed group for text
+ * substitution. */
 char *tvar_calls14(void)
 {
   return (spr("%u", ctrllst[usrnum].calls_high));
 }
 
+/* Return the average speed for this line in the high speed group for text
+ * substitution. */
 char *tvar_avgbaud14(void)
 {
   if (ctrllst[usrnum].calls_high != 0)
@@ -121,11 +141,15 @@ char *tvar_avgbaud14(void)
   return ("0");
 }
 
+/* Return the usage time for this line in the high speed group for text
+ * substitution. */
 char *tvar_use14(void)
 {
   return (spr("%u", ctrllst[usrnum].minutes_high));
 }
 
+/* Return the average call duration for this line in the high speed group for
+ * text substitution. */
 char *tvar_avgtime14(void)
 {
   if (ctrllst[usrnum].calls_high != 0)
@@ -133,11 +157,13 @@ char *tvar_avgtime14(void)
   return ("0");
 }
 
+/* Return the call count for this line for text substitution. */
 char *tvar_callsline(void)
 {
   return (spr("%u", ctrllst[usrnum].calls_high + ctrllst[usrnum].calls_low));
 }
 
+/* Return the average speed for this line for text substitution. */
 char *tvar_avgbaudline(void)
 {
   if (ctrllst[usrnum].calls_low + ctrllst[usrnum].calls_high != 0)
@@ -146,11 +172,13 @@ char *tvar_avgbaudline(void)
   return ("0");
 }
 
+/* Return the usage time for this line for text substitution. */
 char *tvar_useline(void)
 {
   return (spr("%u", ctrllst[usrnum].minutes_high + ctrllst[usrnum].minutes_low));
 }
 
+/* Return the average call duration for this line for text substitution. */
 char *tvar_avgtimeline(void)
 {
   if (ctrllst[usrnum].calls_low + ctrllst[usrnum].calls_high > 0)
@@ -159,6 +187,8 @@ char *tvar_avgtimeline(void)
   return ("0");
 }
 
+/* Return the call count across all lines in the low speed group for text
+ * substitution. */
 char *tvar_tcalls(void)
 {
   unsigned total;
@@ -169,6 +199,8 @@ char *tvar_tcalls(void)
   return (spr("%u", total));
 }
 
+/* Return the average speed across all lines in the low speed group for text
+ * substitution. */
 char *tvar_tavgbaud(void)
 {
   unsigned long total, calls;
@@ -185,6 +217,8 @@ char *tvar_tavgbaud(void)
   return ("0");
 }
 
+/* Return the usage time across all lines in the low speed group for text
+ * substitution. */
 char *tvar_tuse(void)
 {
   long total;
@@ -195,6 +229,8 @@ char *tvar_tuse(void)
   return (l2as(total));
 }
 
+/* Return the average call duration across all lines in the low speed group
+ * for text substitution. */
 char *tvar_tavgtime(void)
 {
   unsigned long total, calls;
@@ -210,6 +246,8 @@ char *tvar_tavgtime(void)
   return ("0");
 }
 
+/* Return the call count across all lines in the high speed group for text
+ * substitution. */
 char *tvar_tcalls14(void)
 {
   unsigned total;
@@ -220,6 +258,8 @@ char *tvar_tcalls14(void)
   return (spr("%u", total));
 }
 
+/* Return the average speed across all lines in the high speed group for text
+ * substitution. */
 char *tvar_tavgbaud14(void)
 {
   unsigned long total, calls;
@@ -236,6 +276,8 @@ char *tvar_tavgbaud14(void)
   return ("0");
 }
 
+/* Return the usage time across all lines in the high speed group for text
+ * substitution. */
 char *tvar_tuse14(void)
 {
   long total;
@@ -246,6 +288,8 @@ char *tvar_tuse14(void)
   return (l2as(total));
 }
 
+/* Return the average call duration across all lines in the high speed group
+ * for text substitution. */
 char *tvar_tavgtime14(void)
 {
   unsigned long total, calls;
@@ -261,6 +305,7 @@ char *tvar_tavgtime14(void)
   return ("0");
 }
 
+/* Return the call count across all lines for text substitution. */
 char *tvar_totalcalls(void)
 {
   unsigned long calls;
@@ -272,6 +317,7 @@ char *tvar_totalcalls(void)
   return ("0");
 }
 
+/* Return the average speed across all lines for text substitution. */
 char *tvar_totalbaud(void)
 {
   unsigned long total, calls;
@@ -288,6 +334,7 @@ char *tvar_totalbaud(void)
   return ("0");
 }
 
+/* Return the usage time across all lines for text substitution. */
 char *tvar_totaluse(void)
 {
   unsigned long total;
@@ -298,6 +345,7 @@ char *tvar_totaluse(void)
   return (ul2as(total));
 }
 
+/* Return the average call duration across all lines for text substitution. */
 char *tvar_totaltime(void)
 {
   unsigned long total, calls;
@@ -313,16 +361,19 @@ char *tvar_totaltime(void)
   return ("0");
 }
 
+/* Return the low connection speed for text substitution. */
 char *tvar_lowbaud(void)
 {
   return (spr("%u", ctrllst[usrnum].min_baud));
 }
 
+/* Return the high connection speed for text substitution. */
 char *tvar_highbaud(void)
 {
   return (spr("%u", ctrllst[usrnum].max_baud));
 }
 
+/* Return the lowest recorded speed for text substitution. */
 char *tvar_lowestbaud(void)
 {
   unsigned lowest;
@@ -335,6 +386,7 @@ char *tvar_lowestbaud(void)
   return (spr("%u", lowest));
 }
 
+/* Return the highest recorded speed for text substitution. */
 char *tvar_highestbaud(void)
 {
   unsigned highest;
@@ -346,16 +398,19 @@ char *tvar_highestbaud(void)
   return (spr("%u", highest));
 }
 
+/* Return the channel number for text substitution. */
 char *tvar_channel(void)
 {
   return (spr("%02X", channel[usrnum]));
 }
 
+/* Return the line group type for text substitution. */
 char *tvar_grouptype(void)
 {
   return (usrnum == nterms ? "System Console" : grouptypes[grtype[grpnum[usrnum]]]);
 }
 
+/* Return the channel status for text substitution. */
 char *tvar_chanstatus(void)
 {
   if (rsmodes[usrnum] == BUSYRS) return ("BUSY-OUT");
@@ -370,6 +425,7 @@ char *tvar_chanstatus(void)
   return ("IN USE");
 }
 
+/* Return the channel occupancy for text substitution. */
 char *tvar_chaninuse(void)
 {
   int i, count;
@@ -381,41 +437,47 @@ char *tvar_chaninuse(void)
   return (spr("%d", count));
 }
 
+/* Advance rotating text list 1 and return its next entry. */
 char *tvar_1(void)
 {
-  static int position = 0;
+  static int position = 0;  /* Cursor in the current entry */
 
   return (cycle_text(1, &position));
 }
 
+/* Advance rotating text list 2 and return its next entry. */
 char *tvar_2(void)
 {
-  static int position = 0;
+  static int position = 0;  /* Cursor in the current entry */
 
   return (cycle_text(2, &position));
 }
 
+/* Advance rotating text list 3 and return its next entry. */
 char *tvar_3(void)
 {
-  static int position = 0;
+  static int position = 0;  /* Cursor in the current entry */
 
   return (cycle_text(3, &position));
 }
 
+/* Advance rotating text list 4 and return its next entry. */
 char *tvar_4(void)
 {
-  static int position = 0;
+  static int position = 0;  /* Cursor in the current entry */
 
   return (cycle_text(4, &position));
 }
 
+/* Advance rotating text list 5 and return its next entry. */
 char *tvar_5(void)
 {
-  static int position = 0;
+  static int position = 0;  /* Cursor in the current entry */
 
   return (cycle_text(5, &position));
 }
 
+/* Return the unread mail count for text substitution. */
 char *tvar_newmails(void)
 {
   dfaSetBlk(ctrlbt);
@@ -425,6 +487,7 @@ char *tvar_newmails(void)
   return (insrt_comma(TIMREC->total_mail));
 }
 
+/* Return the mail count for text substitution. */
 char *tvar_totalmails(void)
 {
   dfaSetBlk(ctrlbt);
@@ -434,6 +497,7 @@ char *tvar_totalmails(void)
   return (insrt_comma(TIMREC->new_mail));
 }
 
+/* Return the next pipe-delimited entry and advance the cursor. */
 static char *cycle_text(int number, int *position) // next part of a "|" separated text
 {
   char *start, *end;
@@ -467,6 +531,7 @@ static char *cycle_text(int number, int *position) // next part of a "|" separat
   return ("");
 }
 
+/* Format the connection speed using the nearest standard rate. */
 static char *round_baud(unsigned long baud) // nearest standard speed
 {
   if (baud > 38400L) return ("57600");
@@ -492,6 +557,7 @@ static char *round_baud(unsigned long baud) // nearest standard speed
   return ("0");
 }
 
+/* Encode the editor's time ranges in the access schedule. */
 static void pack_hours(char *hours, char *text)
 {
   *hours = text[1];
@@ -520,6 +586,7 @@ static void pack_hours(char *hours, char *text)
   hours[23] = text[52];
 }
 
+/* Expand one day's schedule for display. */
 void setday(char *hours, char *text)
 {
   memset(text, '.', 52);
@@ -550,6 +617,7 @@ void setday(char *hours, char *text)
   text[52] = hours[23];
 }
 
+/* Open the main settings form. */
 void coptions(void)
 {
   fsdroom(CNF17, cfsp, 1);
@@ -566,6 +634,7 @@ void coptions(void)
   fsdego(cvfy, cfinish);
 }
 
+/* Validate a field on the main settings form. */
 int cvfy(int fldno, char *answer)
 {
   char *p;
@@ -642,6 +711,7 @@ int cvfy(int fldno, char *answer)
   return (vfyadn(fldno, answer));
 }
 
+/* Process the completed main settings form. */
 void cfinish(SHORT save)
 {
   setmbk(ctrlmb);
@@ -674,6 +744,7 @@ void cfinish(SHORT save)
   goback();
 }
 
+/* Open the global settings form. */
 void globaloptions(void)
 {
   fsdroom(CNFD4, globalfsp, 1);
@@ -687,12 +758,14 @@ void globaloptions(void)
   fsdego(globalvfy, globalfinish);
 }
 
+/* Validate a field on the global settings form. */
 int globalvfy(int fldno, char *answer)
 {
   strupr(answer);
   return (vfyadn(fldno, answer));
 }
 
+/* Process the completed global settings form. */
 void globalfinish(SHORT save)
 {
   setmbk(ctrlmb);
@@ -723,6 +796,7 @@ void globalfinish(SHORT save)
   goback();
 }
 
+/* Open the new user settings form. */
 void newoptions(void)
 {
   fsdroom(CNF21, newfsp, 1);
@@ -742,6 +816,7 @@ void newoptions(void)
   fsdego(newvfy, newfinish);
 }
 
+/* Validate a field on the new user settings form. */
 int newvfy(int fldno, char *answer)
 {
   char *p;
@@ -772,6 +847,7 @@ int newvfy(int fldno, char *answer)
   return (vfyadn(fldno, answer));
 }
 
+/* Process the completed new user settings form. */
 void newfinish(SHORT save)
 {
   setmbk(ctrlmb);
@@ -808,6 +884,7 @@ void newfinish(SHORT save)
   goback();
 }
 
+/* Open the line settings form. */
 void lineoptions(int add)
 {
   memset(ctrlbt->data, 0, sizeof(struct line_rec));
@@ -842,6 +919,7 @@ void lineoptions(int add)
   cncall();
 }
 
+/* Validate a field on the line settings form. */
 int linevfy(int fldno, char *answer)
 {
   char *start, *p;
@@ -936,6 +1014,7 @@ int linevfy(int fldno, char *answer)
   return (vfyadn(fldno, answer));
 }
 
+/* Process the completed line settings form. */
 void linefinish(SHORT save)
 {
   setmbk(ctrlmb);
@@ -977,15 +1056,16 @@ void linefinish(SHORT save)
   goback();
 }
 
+/* Open the class settings form. */
 void classoptions(int add)
 {
-  char sun[54];
-  char mon[54];
-  char tue[54];
-  char wed[54];
-  char thu[54];
-  char fri[54];
-  char sat[54];
+  char sun[54];  /* Access schedule for Sunday */
+  char mon[54];  /* Access schedule for Monday */
+  char tue[54];  /* Access schedule for Tuesday */
+  char wed[54];  /* Access schedule for Wednesday */
+  char thu[54];  /* Access schedule for Thursday */
+  char fri[54];  /* Access schedule for Friday */
+  char sat[54];  /* Access schedule for Saturday */
 
   memset(ctrlbt->data, 0, sizeof(struct class_rec));
   if (add != 0) {
@@ -1023,6 +1103,7 @@ void classoptions(int add)
   cncall();
 }
 
+/* Validate a field on the class settings form. */
 int classvfy(int fldno, char *answer)
 {
   if (fldno >= 6 && fldno <= 12) fix_hours(answer);
@@ -1041,9 +1122,10 @@ int classvfy(int fldno, char *answer)
   return (vfyadn(fldno, answer));
 }
 
+/* Process the completed class settings form. */
 void classfinish(SHORT save)
 {
-  char hours[54];
+  char hours[54];  /* Schedule of permitted hours */
 
   setmbk(ctrlmb);
   dfaSetBlk(ctrlbt);
@@ -1085,6 +1167,7 @@ void classfinish(SHORT save)
   goback();
 }
 
+/* Open the rodent settings form. */
 void rodentoptions(void)
 {
   fsdroom(CNF43, rodentfsp, 1);
@@ -1103,6 +1186,7 @@ void rodentoptions(void)
   fsdego(rodentvfy, rodentfinish);
 }
 
+/* Validate a field on the rodent settings form. */
 int rodentvfy(int fldno, char *answer)
 {
   int i;
@@ -1120,6 +1204,7 @@ int rodentvfy(int fldno, char *answer)
   return (vfyadn(fldno, answer));
 }
 
+/* Process the completed rodent settings form. */
 void rodentfinish(SHORT save)
 {
   setmbk(ctrlmb);
@@ -1159,6 +1244,7 @@ void rodentfinish(SHORT save)
   goback();
 }
 
+/* Open the TCP/IP settings form. */
 void tcpipoptions(int add)
 {
   memset(ctrlbt->data, 0, sizeof(struct ip_rec));
@@ -1194,6 +1280,7 @@ void tcpipoptions(int add)
   cncall();
 }
 
+/* Validate a field on the TCP/IP settings form. */
 int tcpipvfy(int fldno, char *answer)
 {
   char *start, *p;
@@ -1312,6 +1399,7 @@ int tcpipvfy(int fldno, char *answer)
   return (vfyadn(fldno, answer));
 }
 
+/* Process the completed TCP/IP settings form. */
 void tcpipfinish(SHORT save)
 {
   setmbk(ctrlmb);
@@ -1352,6 +1440,7 @@ void tcpipfinish(SHORT save)
   goback();
 }
 
+/* Open the miscellaneous settings form. */
 void miscoptions(void)
 {
   fsdroom(CNFF0, miscfsp, 1);
@@ -1364,6 +1453,7 @@ void miscoptions(void)
   fsdego(miscvfy, miscfinish);
 }
 
+/* Validate a field on the miscellaneous settings form. */
 int miscvfy(int fldno, char *answer)
 {
   char list[100];
@@ -1389,6 +1479,7 @@ int miscvfy(int fldno, char *answer)
   return (vfyadn(fldno, answer));
 }
 
+/* Process the completed miscellaneous settings form. */
 void miscfinish(SHORT save)
 {
   setmbk(ctrlmb);
@@ -1412,15 +1503,16 @@ void miscfinish(SHORT save)
   goback();
 }
 
+/* Open the key settings form. */
 void keyoptions(int add)
 {
-  char sun[54];
-  char mon[54];
-  char tue[54];
-  char wed[54];
-  char thu[54];
-  char fri[54];
-  char sat[54];
+  char sun[54];  /* Access schedule for Sunday */
+  char mon[54];  /* Access schedule for Monday */
+  char tue[54];  /* Access schedule for Tuesday */
+  char wed[54];  /* Access schedule for Wednesday */
+  char thu[54];  /* Access schedule for Thursday */
+  char fri[54];  /* Access schedule for Friday */
+  char sat[54];  /* Access schedule for Saturday */
 
   memset(ctrlbt->data, 0, sizeof(struct key_rec));
   if (add != 0) {
@@ -1458,6 +1550,7 @@ void keyoptions(int add)
   cncall();
 }
 
+/* Validate a field on the key settings form. */
 int keyvfy(int fldno, char *answer)
 {
   if (fldno >= 6 && fldno <= 12) {
@@ -1474,9 +1567,10 @@ int keyvfy(int fldno, char *answer)
   return (vfyadn(fldno, answer));
 }
 
+/* Process the completed key settings form. */
 void keyfinish(SHORT save)
 {
-  char hours[54];
+  char hours[54];  /* Schedule of permitted hours */
 
   setmbk(ctrlmb);
   dfaSetBlk(ctrlbt);
@@ -1518,15 +1612,16 @@ void keyfinish(SHORT save)
   goback();
 }
 
+/* Open the grant settings form. */
 void grantoptions(int add)
 {
-  char sun[54];
-  char mon[54];
-  char tue[54];
-  char wed[54];
-  char thu[54];
-  char fri[54];
-  char sat[54];
+  char sun[54];  /* Access schedule for Sunday */
+  char mon[54];  /* Access schedule for Monday */
+  char tue[54];  /* Access schedule for Tuesday */
+  char wed[54];  /* Access schedule for Wednesday */
+  char thu[54];  /* Access schedule for Thursday */
+  char fri[54];  /* Access schedule for Friday */
+  char sat[54];  /* Access schedule for Saturday */
 
   memset(ctrlbt->data, 0, sizeof(struct grant_rec));
   if (add != 0) {
@@ -1564,6 +1659,7 @@ void grantoptions(int add)
   cncall();
 }
 
+/* Validate a field on the grant settings form. */
 int grantvfy(int fldno, char *answer)
 {
   if (fldno >= 7 && fldno <= 13) fix_hours(answer);
@@ -1588,9 +1684,10 @@ int grantvfy(int fldno, char *answer)
   return (vfyadn(fldno, answer));
 }
 
+/* Process the completed grant settings form. */
 void grantfinish(SHORT save)
 {
-  char hours[54];
+  char hours[54];  /* Schedule of permitted hours */
 
   setmbk(ctrlmb);
   dfaSetBlk(ctrlbt);
@@ -1633,6 +1730,7 @@ void grantfinish(SHORT save)
   goback();
 }
 
+/* Open the lock settings form. */
 void lockoptions(int add)
 {
   char *expires;
@@ -1668,9 +1766,10 @@ void lockoptions(int add)
   cncall();
 }
 
+/* Validate a field on the lock settings form. */
 int lockvfy(int fldno, char *answer)
 {
-  char *userid;
+  char *userid;  /* Account identifier */
 
   userid = vdatmp;
   switch (fldno) {
@@ -1707,6 +1806,7 @@ int lockvfy(int fldno, char *answer)
   return (vfyadn(fldno, answer));
 }
 
+/* Process the completed lock settings form. */
 void lockfinish(SHORT save)
 {
   char text[30];
@@ -1743,6 +1843,7 @@ void lockfinish(SHORT save)
   }
 }
 
+/* Finish the lock reason editor and apply changes if requested. */
 static SHORT save_lock_reason(SHORT quit)
 {
   setmbk(ctrlmb);
@@ -1760,6 +1861,7 @@ static SHORT save_lock_reason(SHORT quit)
   return (1);
 }
 
+/* Open the kill settings form. */
 void killoptions(void)
 {
   fsdroom(CNF80, killfsp, 1);
@@ -1776,6 +1878,7 @@ void killoptions(void)
   fsdego(vfyadn, killfinish);
 }
 
+/* Process the completed kill settings form. */
 void killfinish(SHORT save)
 {
   setmbk(ctrlmb);
@@ -1809,6 +1912,7 @@ void killfinish(SHORT save)
   goback();
 }
 
+/* Open the log settings form. */
 void logoptions(void)
 {
   fsdroom(CNF90, logfsp, 1);
@@ -1828,6 +1932,7 @@ void logoptions(void)
   fsdego(logvfy, logfinish);
 }
 
+/* Validate a field on the log settings form. */
 int logvfy(int fldno, char *answer)
 {
   char *record;
@@ -1844,10 +1949,11 @@ int logvfy(int fldno, char *answer)
   return (vfyadn(fldno, answer));
 }
 
+/* Process the completed log settings form. */
 void logfinish(SHORT save)
 {
   int i;
-  char *userid;
+  char *userid;  /* Account identifier */
 
   setmbk(ctrlmb);
   if (fsdscb->chgcnt == 0 || save == 0) prfmsg(NOCHANG);
@@ -1872,6 +1978,7 @@ void logfinish(SHORT save)
   goback();
 }
 
+/* Prepare the access hours field for the editor. */
 static void fix_hours(char *text)
 {
   int len, i;
@@ -1915,6 +2022,7 @@ static void fix_hours(char *text)
   text[53] = 0;
 }
 
+/* Open the pseudo settings form. */
 void pseudooptions(void)
 {
   fsdroom(CNFC4, pseudofsp, 1);
@@ -1926,6 +2034,7 @@ void pseudooptions(void)
   fsdego(pseudovfy, pseudofinish);
 }
 
+/* Validate a field on the pseudo settings form. */
 int pseudovfy(int fldno, char *answer)
 {
   char *p;
@@ -1974,6 +2083,7 @@ int pseudovfy(int fldno, char *answer)
   return (vfyadn(fldno, answer));
 }
 
+/* Process the completed pseudo settings form. */
 void pseudofinish(SHORT save)
 {
   setmbk(ctrlmb);
@@ -1996,6 +2106,7 @@ void pseudofinish(SHORT save)
   goback();
 }
 
+/* Open the RADIUS settings form. */
 void radiusoptions(void)
 {
   fsdroom(CNFE0, radiusfsp, 1);
@@ -2005,6 +2116,7 @@ void radiusoptions(void)
   fsdego(radiusvfy, radiusfinish);
 }
 
+/* Validate a field on the RADIUS settings form. */
 int radiusvfy(int fldno, char *answer)
 {
   char *p;
@@ -2023,6 +2135,7 @@ int radiusvfy(int fldno, char *answer)
   return (vfyadn(fldno, answer));
 }
 
+/* Process the completed RADIUS settings form. */
 void radiusfinish(SHORT save)
 {
   setmbk(ctrlmb);
@@ -2037,6 +2150,7 @@ void radiusfinish(SHORT save)
   goback();
 }
 
+/* Process the completed text variable settings form. */
 SHORT tvarfinish(SHORT quit)
 {
   setmbk(ctrlmb);
@@ -2062,6 +2176,7 @@ SHORT tvarfinish(SHORT quit)
   return (1);
 }
 
+/* Record a diagnostic for the RADIUS handler. */
 void DebugLog(char *format, ...) // a line for a debugger
 {
   static char line[512];
@@ -2073,11 +2188,12 @@ void DebugLog(char *format, ...) // a line for a debugger
   OutputDebugString(line);
 }
 
+/* Check the connection limit for this IP address. */
 GBOOL at_maxfromip(char *ip, int limit) // are there "limit" users from this address, which may have wildcards?
 {
   GBOOL full;
   int unum, saved, count, stars, i;
-  char address[20];
+  char address[20];  /* Address used for matching */
 
   full = FALSE;
   saved = usrnum;
@@ -2113,6 +2229,7 @@ GBOOL at_maxfromip(char *ip, int limit) // are there "limit" users from this add
   return (full);
 }
 
+/* Test whether the address is exempt from the connection limit. */
 int excluded_ip(char *address) // is the address, or a pattern that fits it, excluded from the global limit?
 {
   UCHAR k, len, part, start, i;

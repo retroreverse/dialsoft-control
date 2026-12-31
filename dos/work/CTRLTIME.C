@@ -6,6 +6,7 @@
 #include "gcomm.h"
 #include "majorbbs.h"
 
+/* Format a packed time using the requested display style. */
 char *fmt_time(int style, int time)
 {
   int hour, hour24;
@@ -28,6 +29,7 @@ char *fmt_time(int style, int time)
   return (buf);
 }
 
+/* Format a packed date using the requested separator and style. */
 char *fmt_date(int style, int date, char sep)
 {
   int year;
@@ -68,6 +70,7 @@ char *fmt_date(int style, int date, char sep)
   return (buf);
 }
 
+/* Return the weekday name at the requested length. */
 char *fmt_day(int date, int len)
 {
   static char buf[10];

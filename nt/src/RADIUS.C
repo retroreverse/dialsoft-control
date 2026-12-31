@@ -10,9 +10,9 @@ HINSTANCE radiusdll;
 int (**hdlses2_limit)(char *userid);
 int (**hdlauth2)(int chan, char *address, char *userid, char *password, int port, char *caller);
 void (**hdllogoff2)(int chan, char *userid);
-int (*old_hdlslim)(char *userid);
-int (*old_hdlauth)(int chan, char *address, char *userid, char *password, int port, char *caller);
-void (*old_hdllogoff)(int chan, char *userid);
+int (*old_hdlslim)(char *userid);  /* Previous host handler for hdlslim */
+int (*old_hdlauth)(int chan, char *address, char *userid, char *password, int port, char *caller);  /* Previous host handler for hdlauth */
+void (*old_hdllogoff)(int chan, char *userid);  /* Previous host handler for hdllogoff */
 
 #define CALLERSIZ 200 // one entry of the list: the User-ID, then the caller ID
 #define IDSIZ     100
@@ -20,10 +20,12 @@ void (*old_hdllogoff)(int chan, char *userid);
 char *callers; // users logged on through RADIUS
 int ncallers;
 
+/* Handle the RADIUS session limit check. */
 int newhdl_seslim(char *userid) // minutes allowed for a session; this build returns no value
 {
 }
 
+/* Process a RADIUS authentication event. */
 int new_hdlauth(int chan, char *address, char *userid, char *password, int port, char *caller)
 {
   (void)userid;
@@ -32,11 +34,13 @@ int new_hdlauth(int chan, char *address, char *userid, char *password, int port,
   return (1);
 }
 
+/* Handle the end of a RADIUS session. */
 void new_hdllogoff(int chan, char *userid)
 {
   if (userid != NULL) remove_callerid(userid);
 }
 
+/* Set up the RADIUS integration hooks. */
 void init_radiuscrap(void)
 {
   radiusdll = LoadLibrary("tcpradus.dll");
@@ -66,6 +70,7 @@ void init_radiuscrap(void)
   callers = NULL;
 }
 
+/* Add the caller ID to the tracked connections. */
 void add_callerid(char *userid, char *callerid)
 {
   logit("Add callerid 1", 0);
@@ -87,6 +92,7 @@ void add_callerid(char *userid, char *callerid)
   }
 }
 
+/* Remove a caller ID when its session ends. */
 void remove_callerid(char *userid)
 {
   char *left;
@@ -123,6 +129,7 @@ void remove_callerid(char *userid)
   }
 }
 
+/* Display the tracked caller IDs. */
 void list_callerids(void)
 {
   int i;

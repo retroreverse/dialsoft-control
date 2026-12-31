@@ -45,11 +45,11 @@ static int is_online(char *userid);
 static SHORT line_usage(char *line_key);
 static int user_has_key(char *userid, char *lock);
 
-char cfmt[] =
+char cfmt[] =  /* Initial field values for the main form */
     "ACT=%s%cSYS=%s%cLOG=%s%cLPKEY=%s%cCPKEY=%s%cIPKEY=%s%cINVKEY=%s%cPRTK=%s%c"
     "PRT=%s%cDB=%s%cMULT=%d%cBMPT=%s%cBMP=%d%cLCK=%d%cUNGST=%s%cAD=%s%cLGN=%s%c"
     "LGF=%s%cIP=%s%cBO=%s%c";
-char cfsp[] =
+char cfsp[] =  /* Field constraints for the main form */
     "ACT SYS(MIN=1) LOG(ALT=NO ALT=YES MULTICHOICE) LPKEY(MIN=1) CPKEY(MIN=1) "
     "IPKEY(MIN=1) INVKEY PRTK(MIN=1) PRT(ALT=NO ALT=YES MULTICHOICE) DB "
     "MULT(MIN=1 MAX=4) BMPT(ALT=Time/Call ALT=Time/Day MULTICHOICE) "
@@ -57,20 +57,20 @@ char cfsp[] =
     "AD(MIN=4) LGN(ALT=NO ALT=YES MULTICHOICE) LGF(ALT=NO ALT=YES MULTICHOICE) "
     "IP(ALT=None ALT=Company ALT=StreetAddress ALT=City/State ALT=Country ALT=PhoneNumber MULTICHOICE) "
     "BO(ALT=NO ALT=YES MULTICHOICE) DONE(ALT=SAVE ALT=QUIT ALT=EDIT MULTICHOICE)";
-char globalfmt[] =
+char globalfmt[] =  /* Initial field values for the global form */
     "CCMD=%s%cCKEY=%s%cICMD=%s%cIKEY=%s%cBCMD=%s%cBKEY=%s%cBCMD2=%s%cBKEY2=%s%c"
     "TCMD=%s%cTKEY=%s%cMCMD=%s%cMKEY=%s%cM2CMD=%s%cM2KEY=%s%cLCMD=%s%cLKEY=%s%c"
     "CIDCMD=%s%cCIDKEY=%s%c";
-char globalfsp[] =
+char globalfsp[] =  /* Field constraints for the global form */
     "CCMD(MIN=2) CKEY ICMD(MIN=2) IKEY BCMD(MIN=2) BKEY BCMD2(MIN=2) BKEY2 "
     "TCMD(MIN=2) TKEY MCMD(MIN=2) MKEY M2CMD(MIN=2) M2KEY LCMD(MIN=2) LKEY "
     "CIDCMD(MIN=2) CIDKEY "
     "DONE(ALT=SAVE ALT=QUIT ALT=EDIT MULTICHOICE)";
-char newfmt[] =
+char newfmt[] =  /* Initial field values for the signup form */
     "RUL=%s%cPUN=%s%cNAM=%s%cADR=%s%cALP=%s%cAGE=%s%cMNAG=%d%cMXAG=%d%cPID=%s%c"
     "PNAM=%s%cPAD1=%s%cPAD2=%s%cPAD3=%s%cPAD4=%s%cPPW=%s%cE1=%s%cE2=%s%cE3=%s%c"
     "E4=%s%cE5=%s%cEML=%s%cDB=%s%cDBPUN=%s%c";
-char newfsp[] =
+char newfsp[] =  /* Field constraints for the signup form */
     "RUL(ALT=NO ALT=YES MULTICHOICE) "
     "PUN(ALT=Hangup ALT=Suspend ALT=Delete MULTICHOICE) "
     "NAM(ALT=NO ALT=YES MULTICHOICE) ADR(ALT=NO ALT=YES MULTICHOICE) "
@@ -82,29 +82,29 @@ char newfsp[] =
     "E4 E5 EML(ALT=NO ALT=YES MULTICHOICE) DB(NOSPACES) "
     "DBPUN(ALT=NO ALT=YES MULTICHOICE) "
     "DONE(ALT=SAVE ALT=QUIT ALT=EDIT MULTICHOICE)";
-char linefmt[] =
+char linefmt[] =  /* Initial field values for the line form */
     "GRP=%s%cACT=%s%cDSC=%s%cLIN=%s%cKY1=%s%cKY2=%s%cFULL=%s%cCCTRL=%s%cCS=%s%c"
     "PK1=%s%cPK2=%s%cPK3=%s%cMNBD=%d%cMXTM=%d%cMNTM=%d%cIDLE=%d%cCRDRAT=%d%c"
     "FULLPERC=%d%c";
-char linefsp[] =
+char linefsp[] =  /* Field constraints for the line form */
     "GRP(MIN=3 NOSPACES) ACT(ALT=NO ALT=YES MULTICHOICE) DSC LIN(MIN=1) KY1 KY2 "
     "FULL(ALT=NO ALT=YES MULTICHOICE) CCTRL(ALT=NO ALT=YES MULTICHOICE) "
     "CS(ALT=NO ALT=YES MULTICHOICE) PK1 PK2 PK3 MNBD(MIN=0 MAX=57600) "
     "MXTM(MIN=0 MAX=32767) MNTM(MIN=0 MAX=32767) IDLE(MIN=0 MAX=32767) "
     "CRDRAT(MIN=-32768 MAX=32767) FULLPERC(MIN=0 MAX=99) "
     "DONE(ALT=SAVE ALT=QUIT ALT=EDIT MULTICHOICE)";
-char classfmt[] =
+char classfmt[] =  /* Initial field values for the class form */
     "CLS=%s%cACT=%s%cDESC=%s%cULCK=%d%cLCK=%d%cFULL=%d%cSUN=%s%cMON=%s%cTUE=%s%c"
     "WED=%s%cTHU=%s%cFRI=%s%cSAT=%s%c";
-char classfsp[] =
+char classfsp[] =  /* Field constraints for the class form */
     "CLS(MIN=1 NOSPACES) ACT(ALT=NO ALT=YES MULTICHOICE) DESC "
     "ULCK(MIN=0 MAX=255) LCK(MIN=0 MAX=255) FULL(MIN=0 MAX=255) SUN MON TUE WED "
     "THU FRI SAT DONE(ALT=SAVE ALT=QUIT ALT=EDIT MULTICHOICE)";
-char rodentfmt[] =
+char rodentfmt[] =  /* Initial field values for the rodent form */
     "TBOM=%s%cTMOD=%s%cIBOMB=%d%cIENT=%d%cIPUN=%s%cPBOMB=%d%cPPUN=%s%cLEN=%d%c"
     "PBUSY=%s%cPOK=%s%cPSW=%s%cSUS=%s%cBPSW=%d%cPSWL=%d%cNAM=%s%cAD1=%s%cAD2=%s%c"
     "AD3=%s%cAD4=%s%cPHO=%s%cBDAY=%s%cPW=%s%cEXACT=%s%c";
-char rodentfsp[] =
+char rodentfsp[] =  /* Field constraints for the rodent form */
     "TBOM(ALT=NO ALT=YES MULTICHOICE) TMOD IBOMB(MIN=0 MAX=32767) "
     "IENT(MIN=0 MAX=255) IPUN(ALT=Hangup ALT=Suspend Alt=LockOut MULTICHOICE) "
     "PBOMB(MIN=0 MAX=255) "
@@ -118,67 +118,68 @@ char rodentfsp[] =
     "BDAY(ALT=NO ALT=YES MULTICHOICE) PW(ALT=NO ALT=YES MULTICHOICE) "
     "EXACT(ALT=NO ALT=YES MULTICHOICE) "
     "DONE(ALT=SAVE ALT=QUIT ALT=EDIT MULTICHOICE)";
-char tcpipfmt[] = "CLASSC=%s%cACT=%s%cACC=%s%cSCOPE=%s%cNAME=%s%cDMN=%s%cIP=%s%cIGN=%s%c"
+char tcpipfmt[] = "CLASSC=%s%cACT=%s%cACC=%s%cSCOPE=%s%cNAME=%s%cDMN=%s%cIP=%s%cIGN=%s%c"  /* Initial field values for the tcpip form */
                        "STRT=%s%cGIV=%s%cPRM=%s%cPRMCLS=%s%cINV=%s%cKEY1=%s%cKEY2=%s%cKEY3=%s%c"
                        "FREE=%ld%cPAID=%ld%cMAXFROMIP=%ld%c";
-char tcpipfsp[] = "CLASSC(MIN=7 NOSPACES) ACT(ALT=NO ALT=YES MULTICHOICE) "
+char tcpipfsp[] = "CLASSC(MIN=7 NOSPACES) ACT(ALT=NO ALT=YES MULTICHOICE) "  /* Field constraints for the tcpip form */
                         "ACC(ALT=NO ALT=YES MULTICHOICE) SCOPE NAME(MIN=1) DMN(MIN=1) IP(MIN=7) "
                         "IGN(MIN=1) STRT GIV PRM(ALT=NO ALT=YES MULTICHOICE) PRMCLS "
                         "INV(ALT=NO ALT=YES MULTICHOICE) KEY1 KEY2 KEY3 FREE(MIN=0 MAX=2000000) "
                         "PAID(MIN=0 MAX=2000000) MAXFROMIP(MIN=0 MAX=255) DONE(ALT=SAVE ALT=QUIT ALT=EDIT MULTICHOICE)";
-char keyfmt[] =
+char keyfmt[] =  /* Initial field values for the key form */
     "KEY=%s%cACT=%s%cDSC=%s%cPRI=%s%cRAD=%d%cCRDRAT=%d%cSUN=%s%cMON=%s%cTUE=%s%c"
     "WED=%s%cTHU=%s%cFRI=%s%cSAT=%s%c";
-char keyfsp[] =
+char keyfsp[] =  /* Field constraints for the key form */
     "KEY(MIN=1 NOSPACES) ACT(ALT=NO ALT=YES MULTICHOICE) DSC "
     "PRI(ALT=None ALT=Low ALT=Medium ALT=High ALT=Top MULTICHOICE) "
     "RAD(MIN=0 MAX=32767) CRDRAT(MIN=-32768 MAX=32767) SUN MON TUE WED THU FRI "
     "SAT DONE(ALT=SAVE ALT=QUIT ALT=EDIT MULTICHOICE)";
-char grantfmt[] = "GNT=%s%cACT=%s%cDSC=%s%cGC=%s%cGK1=%s%cGK2=%s%cGK3=%s%cSUN=%s%cMON=%s%c"
+char grantfmt[] = "GNT=%s%cACT=%s%cDSC=%s%cGC=%s%cGK1=%s%cGK2=%s%cGK3=%s%cSUN=%s%cMON=%s%c"  /* Initial field values for the grant form */
                           "TUE=%s%cWED=%s%cTHU=%s%cFRI=%s%cSAT=%s%c";
-char grantfsp[] =
+char grantfsp[] =  /* Field constraints for the grant form */
     "GNT(MIN=1 NOSPACES) ACT(ALT=NO ALT=YES MULTICHOICE) DSC GC GK1 GK2 GK3 SUN "
     "MON TUE WED THU FRI SAT DONE(ALT=SAVE ALT=QUIT ALT=EDIT MULTICHOICE)";
-char lockfmt[] = "LCK=%s%cEXP=%s%cSHW=%s%cDAT=%s%cTIM=%s%c";
-char lockfsp[] =
+char lockfmt[] = "LCK=%s%cEXP=%s%cSHW=%s%cDAT=%s%cTIM=%s%c";  /* Initial field values for the lock form */
+char lockfsp[] =  /* Field constraints for the lock form */
     "LCK(MIN=3) EXP(ALT=NO ALT=YES MULTICHOICE) SHW(ALT=NO ALT=YES MULTICHOICE) "
     "DAT TIM DONE(ALT=SAVE ALT=QUIT ALT=EDIT MULTICHOICE)";
-char killfmt[] =
+char killfmt[] =  /* Initial field values for the kill form */
     "ID=%s%cNAM=%s%cAD1=%s%cAD2=%s%cAD3=%s%cAD4=%s%cPW=%s%cW1=%s%cW2=%s%cW3=%s%c"
     "W4=%s%cW5=%s%cW6=%s%cKNUM=%s%cN1=%s%cN2=%s%cN3=%s%cN4=%s%cN5=%s%cN6=%s%c";
-char killfsp[] = "ID(ALT=NO ALT=YES MULTICHOICE) NAM(ALT=NO ALT=YES MULTICHOICE) "
+char killfsp[] = "ID(ALT=NO ALT=YES MULTICHOICE) NAM(ALT=NO ALT=YES MULTICHOICE) "  /* Field constraints for the kill form */
                            "AD1(ALT=NO ALT=YES MULTICHOICE) AD2(ALT=NO ALT=YES MULTICHOICE) "
                            "AD3(ALT=NO ALT=YES MULTICHOICE) AD4(ALT=NO ALT=YES MULTICHOICE) "
                            "PW(ALT=NO ALT=YES MULTICHOICE) W1 W2 W3 W4 W5 W6 "
                            "KNUM(ALT=NO ALT=YES MULTICHOICE) N1 N2 N3 N4 N5 N6 "
                            "DONE(ALT=SAVE ALT=QUIT ALT=EDIT MULTICHOICE)";
-char logfmt[] = "SNG=%s%cU1=%s%cU2=%s%cU3=%s%cU4=%s%cU5=%s%cU6=%s%cU7=%s%cU8=%s%cU9=%s%c"
+char logfmt[] = "SNG=%s%cU1=%s%cU2=%s%cU3=%s%cU4=%s%cU5=%s%cU6=%s%cU7=%s%cU8=%s%cU9=%s%c"  /* Initial field values for the log form */
                         "U10=%s%cU11=%s%cU12=%s%cU13=%s%cU14=%s%cU15=%s%cU16=%s%cU17=%s%cU18=%s%c"
                         "U19=%s%cU20=%s%cU21=%s%cU22=%s%cU23=%s%cU24=%s%cU25=%s%cU26=%s%cU27=%s%c"
                         "U28=%s%cU29=%s%cU30=%s%c";
-char logfsp[] =
+char logfsp[] =  /* Field constraints for the log form */
     "SNG(ALT=NO ALT=YES MULTICHOICE) U1 U2 U3 U4 U5 U6 U7 U8 U9 U10 U11 U12 U13 "
     "U14 U15 U16 U17 U18 U19 U20 U21 U22 U23 U24 U25 U26 U27 U28 U29 U30 "
     "DONE(ALT=SAVE ALT=QUIT ALT=EDIT MULTICHOICE)";
-char pseudofmt[] =
+char pseudofmt[] =  /* Initial field values for the pseudo form */
     "SEX=%s%cANS=%s%cAGE=%s%cIP=%s%cNOT=%s%cTOT=%s%cPAD=%s%cFRE=%s%cANT=%s%c";
-char pseudofsp[] =
+char pseudofsp[] =  /* Field constraints for the pseudo form */
     "SEX(MIN=2) ANS(MIN=2) AGE(MIN=2) IP(MIN=2) NOT(MIN=2) TOT(MIN=2) PAD(MIN=2) "
     "FRE(MIN=2) ANT(MIN=2) DONE(ALT=SAVE ALT=QUIT ALT=EDIT MULTICHOICE)";
-char miscfmt[] =
+char miscfmt[] =  /* Initial field values for the miscellaneous form */
     "GLOBALMAXIP=%d%cEXCLUDE1=%s%cEXCLUDE2=%s%cEXCLUDE3=%s%cEXCLUDE4=%s%cEXCLUDE5=%s%c"
     "EXCLUDE6=%s%cEXCLUDE7=%s%cEXCLUDE8=%s%cEXCLUDE9=%s%cEXCLUDE10=%s%c";
-char miscfsp[] =
+char miscfsp[] =  /* Field constraints for the miscellaneous form */
     "GLOBALMAXIP(MIN=0 MAX=255) EXCLUDE1 EXCLUDE2 EXCLUDE3 EXCLUDE4 EXCLUDE5 EXCLUDE6 "
     "EXCLUDE7 EXCLUDE8 EXCLUDE9 EXCLUDE10 DONE(ALT=SAVE ALT=QUIT ALT=EDIT MULTICHOICE)";
-char radiusfmt[] = "KY1=%s%cKY2=%s%c";
-char radiusfsp[] = "KY1 KY2 DONE(ALT=SAVE ALT=QUIT ALT=EDIT MULTICHOICE)";
+char radiusfmt[] = "KY1=%s%cKY2=%s%c";  /* Initial field values for the RADIUS form */
+char radiusfsp[] = "KY1 KY2 DONE(ALT=SAVE ALT=QUIT ALT=EDIT MULTICHOICE)";  /* Field constraints for the RADIUS form */
 
 #include "ACTIVATE.C"
 
+/* Append a diagnostic line to DIAL.LOG. */
 void logit(char *text, long number) // a line for DIAL.LOG
 {
-  FILE *fp;
+  FILE *fp;  /* Open file stream */
 
   fp = fopen("dial.log", "a+");
   if (fp != NULL) {
@@ -187,53 +188,55 @@ void logit(char *text, long number) // a line for DIAL.LOG
   }
 }
 
-char verinfo[] = "CONTROL 2.01";
-void (*old_dfsthn)(void) = NULL;
-int daymons[13] = {0, 30, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365};
+char verinfo[] = "CONTROL 2.01";  /* Module version shown to the host */
+void (*old_dfsthn)(void) = NULL;  /* Previous host handler for dfsthn */
+int daymons[13] = {0, 30, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365};  /* Days elapsed at each month boundary */
 char *months[12] = {"January", "February", "March",     "April",   "May",      "June",
                          "July",    "August",   "September", "October", "November", "December"};
-char *npuns[3] = {"Hangup", "Suspend", "Delete"};
-char *ppuns[4] = {"Hangup", "Suspend", "LockOut", "NoMore/P's"};
-char *priorities[5] = {"None", "Low", "Medium", "High", "Top"};
+char *npuns[3] = {"Hangup", "Suspend", "Delete"};  /* Actions for signup violations */
+char *ppuns[4] = {"Hangup", "Suspend", "LockOut", "NoMore/P's"};  /* Actions for abuse violations */
+char *priorities[5] = {"None", "Low", "Medium", "High", "Top"};  /* Priority labels for the settings form */
 char *grouptypes[7] = {"*Empty*", "Modem", "Locked Modem",   "Serial",
                         "X.25",    "LAN",   "TCP/IP or Other"};
-char *bumptypes[2] = {"Time/Call", "Time/Day"};
+char *bumptypes[2] = {"Time/Call", "Time/Day"};  /* Time accounting choices for displaced callers */
 char *ipfields[6] = {"None",       "Company", "StreetAddress",
                            "City/State", "Country", "PhoneNumber"};
 
 struct module mcontrol = {"",         ulogon,  uinput, usrsts, NULL,
                        ulogon, uhngup, cleanup,   udeltd,  shtdwn};
 
-char g_buffer1[2000];
-DFAFILE *ctrlbt;
-HMCVFILE ctrlmb;
-char tcpipvar[20];
-struct ctl_status ctrlints;
-long DialCTRL;
-struct config_rec config;
-struct ctl_user *ctrllst;
-GBOOL (*old_vallon)(void);
-int (*old_chkacc)(void);
-void (*old_hdlcon)(void);
-void (*old_emlsdrou)(void);
-int (*old_chkuid)(char *userid);
-int (*old_chkpsw)(char *password);
-void (*old_decusr)(void);
+char g_buffer1[2000];  /* Shared text workspace */
+DFAFILE *ctrlbt;  /* DFA handle for CONTROL records */
+HMCVFILE ctrlmb;  /* CONTROL message catalog */
+char tcpipvar[20];  /* Text variable for the caller's IP address */
+struct ctl_status ctrlints;  /* Shared CONTROL runtime state */
+long DialCTRL;  /* Module option bits */
+struct config_rec config;  /* Module configuration in memory */
+struct ctl_user *ctrllst;  /* CONTROL state indexed by channel */
+GBOOL (*old_vallon)(void);  /* Previous host handler for vallon */
+int (*old_chkacc)(void);  /* Previous host handler for chkacc */
+void (*old_hdlcon)(void);  /* Previous host handler for hdlcon */
+void (*old_emlsdrou)(void);  /* Previous host handler for emlsdrou */
+int (*old_chkuid)(char *userid);  /* Previous host handler for chkuid */
+int (*old_chkpsw)(char *password);  /* Previous host handler for chkpsw */
+void (*old_decusr)(void);  /* Previous host handler for decusr */
 void (*oldrst)(void);
-void (*old_newmsghook)(char *work, struct message *msg, char *text);
+void (*old_newmsghook)(char *work, struct message *msg, char *text);  /* Previous host handler for newmsghook */
 
 
+/* Return the file stem without the path or extension. */
 char *fnroot(char *filename) // the name of a file without its folder and extension
 {
-  static char root[128];
+  static char root[128];  /* File stem returned to the caller */
 
   return (fileparts(GCPART_FILE, filename, root, sizeof(root)));
 }
 
 
+/* Register CONTROL and install its connection and accounting hooks. */
 void EXPORT init__dialctrl(void)
 {
-  FILE *fp;
+  FILE *fp;  /* Open file stream */
   int first;
   int left;
   int days;
@@ -455,6 +458,7 @@ void EXPORT init__dialctrl(void)
   init_radiuscrap();
 }
 
+/* Enter the requested input state while suppressing interruptions. */
 static void start_cycle(int substt)
 {
   if (!(usrptr->flags & NOINJO)) {
@@ -466,6 +470,7 @@ static void start_cycle(int substt)
   btuinj(usrnum, CYCLE);
 }
 
+/* Restore the interruption settings saved on entry to the menu. */
 static void end_cycle(void)
 {
   if (ctrllst[usrnum].flags & USRNOINJ) usrptr->flags &= ~NOINJO;
@@ -476,6 +481,7 @@ static void end_cycle(void)
   }
 }
 
+/* Handle host status events for the current caller. */
 void EXPORT usrsts(void)
 {
   char *names[3] = {"None", "Galacticomm ICO", "Vircom MajorTCP/IP"};
@@ -484,13 +490,13 @@ void EXPORT usrsts(void)
   int count;
   char *p;
   char line[128];
-  char sun[54];
-  char mon[54];
-  char tue[54];
-  char wed[54];
-  char thu[54];
-  char fri[54];
-  char sat[54];
+  char sun[54];  /* Access schedule for Sunday */
+  char mon[54];  /* Access schedule for Monday */
+  char tue[54];  /* Access schedule for Tuesday */
+  char wed[54];  /* Access schedule for Wednesday */
+  char thu[54];  /* Access schedule for Thursday */
+  char fri[54];  /* Access schedule for Friday */
+  char sat[54];  /* Access schedule for Saturday */
 
   if (status != CYCLE) DebugLog("Status %d, user %s", status, usaptr->userid);
   if (usrptr->state == ctrlints.state) {
@@ -1155,11 +1161,12 @@ void EXPORT usrsts(void)
   else dfsthn();
 }
 
+/* Apply CONTROL's line policy at connection time. */
 void EXPORT ctrl_hdlcon(void)
 {
   int first;
   SHORT known;
-  char address[100];
+  char address[100];  /* Address used for matching */
 
   ctrllst[usrnum].flags = 0L;
   ctrllst[usrnum].key_rate = 0;
@@ -1264,6 +1271,7 @@ void EXPORT ctrl_hdlcon(void)
   (*old_hdlcon)();
 }
 
+/* Tell the caller why access was denied and end the login attempt. */
 static int reject_logon(void)
 {
   if (ctrllst[usrnum].flags & USRCHECK) {
@@ -1276,11 +1284,12 @@ static int reject_logon(void)
   return (0);
 }
 
+/* Check whether the named account may start a RADIUS session. */
 int EXPORT DIA__RADIUS(char *userid)
 {
-  struct usracc account;
+  struct usracc account;  /* Account being checked */
   int i;
-  int access;
+  int access;  /* Result of the access checks */
 
   dfaSetBlk(accbb);
   access = dfaAcqEQ(&account, userid, 0);
@@ -1315,11 +1324,13 @@ int EXPORT DIA__RADIUS(char *userid)
   return (1);
 }
 
+/* Return the RADIUS time allowance in seconds. */
 long EXPORT DIA__RADTIME(void)
 {
   return (ctrlints.radius * 60L);
 }
 
+/* Run CONTROL's account check from the host login sequence. */
 int ctrl_chkacc(void)
 {
   int result;
@@ -1331,6 +1342,7 @@ int ctrl_chkacc(void)
   return (result);
 }
 
+/* Validate a login through CONTROL's host hook. */
 GBOOL ctrl_vallon(void)
 {
   char i;
@@ -1394,6 +1406,7 @@ GBOOL ctrl_vallon(void)
   return (1);
 }
 
+/* Look for a lock that applies to the connecting caller. */
 static int check_lock(void)
 {
   if (usrnum != nterms - 1 && dfaAcqEQ(NULL, spr("U_%s", usaptr->userid), 0)) {
@@ -1418,6 +1431,7 @@ static int check_lock(void)
   return (1);
 }
 
+/* Test the caller against class restrictions. */
 int EXPORT class_check(void)
 {
   int users;
@@ -1448,6 +1462,7 @@ int EXPORT class_check(void)
   return (1);
 }
 
+/* Look for an access grant for this caller. */
 void EXPORT grant_check(int remove)
 {
   char *start, *start2, *end;
@@ -1520,10 +1535,11 @@ void EXPORT grant_check(int remove)
   }
 }
 
+/* Test the caller's access keys against line restrictions. */
 int EXPORT key_check(void)
 {
   int i;
-  int access;
+  int access;  /* Result of the access checks */
   int minutes;
   int weight;
 
@@ -1556,6 +1572,7 @@ int EXPORT key_check(void)
   return (access);
 }
 
+/* Apply the signup rules to a new caller. */
 int EXPORT new_check(char *result)
 {
   int i;
@@ -1675,6 +1692,7 @@ int EXPORT new_check(char *result)
   return (1);
 }
 
+/* Handle the host's mail notification hook. */
 void EXPORT ctrl_emlsdrou(void)
 {
   static struct message newmsg;
@@ -1802,6 +1820,7 @@ void EXPORT ctrl_emlsdrou(void)
   }
 }
 
+/* Check the proposed user ID through the host hook. */
 int ctrl_chkuid(char *userid)
 {
   int result;
@@ -1841,6 +1860,7 @@ int ctrl_chkuid(char *userid)
   return (result);
 }
 
+/* Check the proposed password through the host hook. */
 int ctrl_chkpsw(char *password)
 {
   int ok, saved;
@@ -1889,6 +1909,7 @@ int ctrl_chkpsw(char *password)
   return (ok);
 }
 
+/* Apply the configured Teleconference protection. */
 void tlcbomb(void)
 {
   int i;
@@ -1903,6 +1924,7 @@ void tlcbomb(void)
     }
 }
 
+/* Process a status change from the host. */
 void ctrl_dfsthn(void)
 {
   if (config.rodent & TELEPROT && usrptr->substt == 2 && usrptr->flags & NOGLOB
@@ -1916,6 +1938,7 @@ void ctrl_dfsthn(void)
   else if (old_dfsthn != NULL) (*old_dfsthn)();
 }
 
+/* Handle the new message notification from the host. */
 void ctrl_newmsghook(char *work, struct message *msg, char *text)
 {
   int found;
@@ -1939,6 +1962,7 @@ void ctrl_newmsghook(char *work, struct message *msg, char *text)
   if (old_newmsghook != NULL) (*old_newmsghook)(work, msg, text);
 }
 
+/* Apply CONTROL's credit adjustments for this caller. */
 void ctrl_decusr(void)
 {
   if (usroff(decusn)->usrcls != 0) {
@@ -1954,6 +1978,7 @@ void ctrl_decusr(void)
   (*old_decusr)();
 }
 
+/* Run the per-second connection checks. */
 static void every_second(void)
 {
   static int seconds = 0;
@@ -1970,6 +1995,7 @@ static void every_second(void)
   rtkick(1, every_second);
 }
 
+/* Run the minute timer for active sessions. */
 static void every_minute(void)
 {
   ctrlints.yearday = ddday(today()) - 1;
@@ -1996,6 +2022,7 @@ static void every_minute(void)
   }
 }
 
+/* Run the two-minute maintenance cycle. */
 static void every_2minutes(void)
 {
   struct message msg;
@@ -2022,12 +2049,13 @@ static void every_2minutes(void)
   }
 }
 
+/* Review connected users for line and time limits. */
 static void check_users(int taskid)
 {
-  static int channo = 0;
-  int target;
+  static int channo = 0;  /* Host channel number */
+  int target;  /* Target of the current action */
   int best;
-  int unum;
+  int unum;  /* User channel number */
   char *start, *end;
   char *group;
 
@@ -2152,9 +2180,10 @@ static void check_users(int taskid)
   dfaRstBlk();
 }
 
+/* Recalculate the credit rates for active callers. */
 static void check_rates(int taskid)
 {
-  static long keypos = 0;
+  static long keypos = 0;  /* Position in the access key list */
   int found;
 
   dfaSetBlk(ctrlbt);
@@ -2180,9 +2209,10 @@ static void check_rates(int taskid)
   dfaRstBlk();
 }
 
+/* Handle the arrival of a client/server user. */
 void CSUserConnect(void) // a client/server user is on
 {
-  int host;
+  int host;  /* Host selected for the connection */
   struct clstab *class;
 
   class = usrptr->cltptr;
@@ -2224,13 +2254,14 @@ void CSUserConnect(void) // a client/server user is on
   }
 }
 
+/* Initialize the line when the user logs on. */
 GBOOL ulogon(void)
 {
-  int host;
+  int host;  /* Host selected for the connection */
   int stay;
   char *field;
   struct clstab *class;
-  int substt;
+  int substt;  /* Input state within the module */
   char *start, *end;
   char pppuser[30];
 
@@ -2355,6 +2386,7 @@ GBOOL ulogon(void)
   return (stay);
 }
 
+/* Dispatch input for the active CONTROL session. */
 GBOOL uinput(void)
 {
   char *p;
@@ -2681,6 +2713,7 @@ GBOOL uinput(void)
   return (1);
 }
 
+/* Release session state when the line disconnects. */
 void uhngup(void)
 {
   int i;
@@ -2736,11 +2769,12 @@ void uhngup(void)
   ctrllst[usrnum].bump_score = 0;
 }
 
+/* Run the host's daily cleanup callback. */
 void cleanup(void)
 {
   long minutes;
   int i;
-  FILE *fp;
+  FILE *fp;  /* Open file stream */
 
   setmbk(ctrlmb);
   if ((fp = fopen("DIALCTRL\\CLSSTATS.TXT", "at")) != NULL) {
@@ -2772,6 +2806,7 @@ void cleanup(void)
   rstmbk();
 }
 
+/* Remove the deleted user's CONTROL records. */
 void udeltd(char *userid)
 {
   dfaSetBlk(ctrlbt);
@@ -2780,10 +2815,11 @@ void udeltd(char *userid)
   dfaRstBlk();
 }
 
+/* Release CONTROL resources at host shutdown. */
 void shtdwn(void)
 {
   int msgnum;
-  FILE *fp;
+  FILE *fp;  /* Open file stream */
 
   setmbk(ctrlmb);
   if ((fp = fopen(spr("DIALCTRL\\%s.LOG", prndat(4, today(), '-')), "at")) != NULL) {
@@ -2804,10 +2840,11 @@ void shtdwn(void)
   if (radiusdll != NULL) FreeLibrary(radiusdll);
 }
 
+/* Dispatch CONTROL's global commands. */
 int glogbl(void)
 {
   int i;
-  char *userid;
+  char *userid;  /* Account identifier */
 
   ctrllst[usrnum].idle_secs = 0;
   ctrllst[usrnum].flags &= ~USRIDLE;
@@ -3029,6 +3066,7 @@ int glogbl(void)
   return (0);
 }
 
+/* Collect connection speed statistics. */
 static void poll_baud(void)
 {
   int count;
@@ -3061,6 +3099,7 @@ static void poll_baud(void)
   else outprf(usrnum);
 }
 
+/* Collect usage by account class. */
 static void poll_classes(void)
 {
   int locked;
@@ -3098,6 +3137,7 @@ static void poll_classes(void)
   end_poll(LOCKFTR);
 }
 
+/* Collect usage by connection line. */
 static void poll_lines(void)
 {
   if (btuoba(usrnum) < outbsz - 512) return;
@@ -3126,6 +3166,7 @@ static void poll_lines(void)
   end_poll(LINEFTR);
 }
 
+/* Finish the current statistics poll. */
 static void end_poll(int msgnum)
 {
   prfmsg(msgnum);
@@ -3136,6 +3177,7 @@ static void end_poll(int msgnum)
   outprf(usrnum);
 }
 
+/* Display the menu for the current input state. */
 static void show_menu(void)
 {
   prfmsg(MAIN14);
@@ -3146,6 +3188,7 @@ static void show_menu(void)
   prfmsg(MAINPRM1, verinfo);
 }
 
+/* Return the caller to CONTROL's main prompt. */
 void goback(void)
 {
   condex();
@@ -3154,6 +3197,7 @@ void goback(void)
   prfmsg(MAINPRM1, verinfo);
 }
 
+/* Dispatch the caller's main menu selection. */
 static void main_menu(void)
 {
   if (margc == 0) {
@@ -3410,6 +3454,7 @@ static void main_menu(void)
   }
 }
 
+/* Test whether the selected entry falls within the current scope. */
 static int in_scope(int host)
 {
   char *start;
@@ -3432,10 +3477,11 @@ static int in_scope(int host)
   return (0);
 }
 
+/* Set up the control settings for a line. */
 static void define_line(void)
 {
   int first, last;
-  int unum;
+  int unum;  /* User channel number */
   char *start;
   char *p;
   char channel[10];
@@ -3479,11 +3525,12 @@ static void define_line(void)
   prfmsg(ENDLIN);
 }
 
+/* Construct the name of the session log. */
 char *create_filename(char *userid)
 {
   char n;
   char name[9];
-  FILE *fp;
+  FILE *fp;  /* Open file stream */
   char i;
   char line[80];
 
@@ -3512,6 +3559,7 @@ char *create_filename(char *userid)
   return (spr("DIALCTRL\\%s.TXT", name));
 }
 
+/* Count records matching the current selection. */
 static int count_matches(char *text, char *words)
 {
   int i;
@@ -3538,6 +3586,7 @@ static int count_matches(char *text, char *words)
   return (matches);
 }
 
+/* Read the selected account for inspection. */
 static int load_account(void)
 {
   char ansi;
@@ -3586,6 +3635,7 @@ static int load_account(void)
   return (0);
 }
 
+/* Display records matching the current selection. */
 static void list_records(void)
 {
   cncall();
@@ -3641,6 +3691,7 @@ static void list_records(void)
   }
 }
 
+/* Register CONTROL's key handlers with the host. */
 void regpks(void)
 {
   if (!(DialCTRL & KEYSEX)) register_pseudok(config.sex_key, (pseudoKeyFunc)sex_key);
@@ -3655,6 +3706,7 @@ void regpks(void)
   DialCTRL |= KEYALL;
 }
 
+/* Match the account's sex field against the requested value. */
 static int sex_key(int unum, const char *lock)
 {
   if (usroff(unum)->flags & MASTER) return (1);
@@ -3663,15 +3715,17 @@ static int sex_key(int unum, const char *lock)
   return (0);
 }
 
+/* Grant access when the account lacks the named key. */
 static int not_key(int unum, const char *lock)
 {
-  char *key;
+  char *key;  /* Access key being checked */
 
   if (usroff(unum)->flags & MASTER) return (1);
   key = &lock[strlen(config.not_key)];
   return (*key != '\0' && *key != '_' ? !uidkey(uacoff(unum)->userid, key) : 0);
 }
 
+/* Match the account's ANSI preference against the lock. */
 static int ansi_key(int unum, const char *lock)
 {
   return (usroff(unum)->flags & MASTER
@@ -3679,11 +3733,12 @@ static int ansi_key(int unum, const char *lock)
               : (samend(lock, "=ON") ? ansion(unum) : (samend(lock, "=OFF") ? !ansion(unum) : 0)));
 }
 
+/* Test the caller's IP address against the configured lock. */
 static int ip_key(int unum, const char *lock)
 {
   char *test;
-  int match;
-  int save_usrnum;
+  int match;  /* Text comparison result */
+  int save_usrnum;  /* Channel to restore after switching users */
 
   match = 0;
   save_usrnum = usrnum;
@@ -3701,6 +3756,7 @@ static int ip_key(int unum, const char *lock)
   return (match);
 }
 
+/* Compare age or credit totals with a numeric lock. */
 static int number_key(int unum, const char *lock)
 {
   char *test;
@@ -3742,18 +3798,20 @@ static int number_key(int unum, const char *lock)
   return (0);
 }
 
+/* Require the named key and reject its ANTI counterpart. */
 static int anti_key(int unum, const char *lock)
 {
-  char *key;
+  char *key;  /* Access key being checked */
 
   if (usroff(unum)->flags & MASTER) return (1);
   key = &lock[strlen(config.anti_key)];
   return (uidkey(uacoff(unum)->userid, key) && !uidkey(uacoff(unum)->userid, spr("ANTI%s", key)));
 }
 
+/* Write a CONTROL event to the audit log. */
 static void audit(char *text, int style)
 {
-  FILE *fp;
+  FILE *fp;  /* Open file stream */
 
   if ((fp = fopen(spr("DIALCTRL\\%s.LOG", prndat(4, today(), '-')), "at")) == NULL)
     shocst("Error opening log file!", "(ERROR: Can't open log file for updating!)");
@@ -3785,11 +3843,12 @@ static void audit(char *text, int style)
   }
 }
 
+/* Apply a lock to the selected account. */
 static void lock_user(SHORT minutes, char *reason, char show)
 {
   USHORT hour;
   USHORT minute;
-  USHORT day;
+  USHORT day;  /* Time reference from cofdat */
 
   dfaSetBlk(ctrlbt);
   memset(ctrlbt->data, 0, RECSIZ);
@@ -3819,6 +3878,7 @@ static void lock_user(SHORT minutes, char *reason, char show)
   dfaRstBlk();
 }
 
+/* Find the IP control record for this address. */
 int get_ipcontrol(int *host)
 {
   int octet1;
@@ -3826,7 +3886,7 @@ int get_ipcontrol(int *host)
   int octet3;
   int octet4;
   int found;
-  char address[20];
+  char address[20];  /* Address used for matching */
 
   found = 0;
   stzcpy(address, tvar_ipaddr(), 20);
@@ -3841,6 +3901,7 @@ int get_ipcontrol(int *host)
   return (found);
 }
 
+/* Return the name of the rule covering an IP address. */
 char *get_matching_ipcontrol(char *address) // name of the IP record that covers an address
 {
   int octet1, octet2, octet3, octet4;
@@ -3859,10 +3920,11 @@ char *get_matching_ipcontrol(char *address) // name of the IP record that covers
   return (g_buffer1);
 }
 
+/* Display the configured advertisement to the caller. */
 static int show_ad(void)
 {
   static int adnum = 1;
-  FILE *fp;
+  FILE *fp;  /* Open file stream */
 
   cncall();
   if (config.ad_file[0] != '\0' && (vda->fp = fopen(spr(config.ad_file, adnum), "rt")) != NULL) {
@@ -3877,6 +3939,7 @@ static int show_ad(void)
   return (0);
 }
 
+/* Send file contents to the current caller. */
 static void file_output(FILE *fp)
 {
   char *p;
@@ -3887,11 +3950,12 @@ static void file_output(FILE *fp)
   clrprf();
 }
 
+/* Display the selected account's connection time totals. */
 static void show_time(char *userid)
 {
   int i;
   int month;
-  char *key;
+  char *key;  /* Account time record key */
   long minutes;
   long total;
 
@@ -3918,11 +3982,12 @@ static void show_time(char *userid)
   dfaRstBlk();
 }
 
+/* Display one month of daily connection time for the account. */
 static void show_month(char *userid, int month)
 {
   int i;
   int weekday;
-  char *key;
+  char *key;  /* Account time record key */
   long total;
   int first;
 
@@ -3967,6 +4032,7 @@ static void show_month(char *userid, int month)
   }
 }
 
+/* Insert thousands separators in the displayed number. */
 char *insrt_comma(long number)
 {
   char n;
@@ -3983,9 +4049,10 @@ char *insrt_comma(long number)
   return (spr("%s", &text[n]));
 }
 
+/* Load or initialize the time record keyed by user ID. */
 static void get_times(char *userid, int newuser)
 {
-  char *key;
+  char *key;  /* Account time record key */
 
   key = spr("T_%s", userid);
   if (!dfaQueryEQ(key, 0)) {
@@ -4001,6 +4068,7 @@ static void get_times(char *userid, int newuser)
   }
 }
 
+/* Test whether all letters in the text have the same case. */
 static int one_case(char *text)
 {
   char *p;
@@ -4016,6 +4084,7 @@ static int one_case(char *text)
   return (0);
 }
 
+/* Check whether the named account has an active session. */
 static int is_online(char *userid)
 {
   SHORT i;
@@ -4032,6 +4101,7 @@ static int is_online(char *userid)
   return (0);
 }
 
+/* Count matching lines and return the percentage occupied. */
 static SHORT line_usage(char *line_key)
 {
   int i;
@@ -4046,6 +4116,7 @@ static SHORT line_usage(char *line_key)
   return (ctrlints.lines != 0 ? ctrlints.in_use * 100 / ctrlints.lines : 0);
 }
 
+/* Check the user's access to the requested key. */
 static int user_has_key(char *userid, char *lock)
 {
   int found;
@@ -4066,6 +4137,7 @@ static int user_has_key(char *userid, char *lock)
   return (found);
 }
 
+/* Reset CONTROL's state for the channel. */
 void ctrl_reset(void) // a channel is reset
 {
   if (uacoff(usrnum)->userid[0] == '(' && strchr(uacoff(usrnum)->userid, ':') != NULL) {
@@ -4075,6 +4147,7 @@ void ctrl_reset(void) // a channel is reset
   (*oldrst)();
 }
 
+/* Expand a two-digit year and return a caller-owned date string. */
 char *long_date(char *date) // MM/DD/YY as MM/DD/YYYY, in memory the caller has to free
 {
   char *text;
